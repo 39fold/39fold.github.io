@@ -159,6 +159,15 @@ load_posts :: proc(output: string = "") -> [dynamic]Post {
     return posts_from_articles(website.articles[:])
 }
 
+load_page :: proc(name: string) -> Post {
+    d := front_matter(read(concat(concat("content/pages/", name), ".md")), name)
+    lines := strings.split_lines(strings.trim_space(d.body))
+    check(len(lines)>0 && strings.has_prefix(lines[0], "# "), concat(name, ": missing page title"))
+    title := d.title; if title == "" { title = lines[0][2:] }
+    body := strings.trim_space(strings.trim_prefix(strings.trim_space(d.body), lines[0]))
+    return Post{title=title, url=fmt.aprintf("/%s.html", name), content=markdown(body)}
+}
+
 build :: proc() {
     // Stage a complete site before replacing the last successful output.
     _ = os.remove_all("_site.next")
@@ -172,12 +181,8 @@ build :: proc() {
     index, jerr := json.marshal(posts[:], {}); check(jerr == nil, "cannot encode post index")
     write("_site.next/posts.json", string(index))
     for name in ([]string{"about", "aihub"}) {
-        d := front_matter(read(concat(concat("content/pages/", name), ".md")), name)
-        lines := strings.split_lines(strings.trim_space(d.body))
-        check(len(lines)>0 && strings.has_prefix(lines[0], "# "), concat(name, ": missing page title"))
-        title := d.title; if title == "" { title = lines[0][2:] }
-        body := strings.trim_space(strings.trim_prefix(strings.trim_space(d.body), lines[0]))
-        write(concat(concat("_site.next/", name), ".html"), apply_template(Post{title=title, url=concat(concat("/",name),".html"), content=markdown(body)}))
+        page := load_page(name)
+        write(concat("_site.next", page.url), apply_template(page))
     }
     snapshot := read_snapshot()
     snapshot_json, _ := json.marshal(snapshot, {})
@@ -195,9 +200,10 @@ main :: proc() {
     arena: virtual.Arena
     defer virtual.arena_destroy(&arena)
     context.allocator = virtual.arena_allocator(&arena)
-    check(len(os.args) >= 2, "Usage: odin run tools/site -- build|audit|verify|serve|check-links|counter-sync")
+    check(len(os.args) >= 2, "Usage: odin run tools/site -- build|single|audit|verify|serve|check-links|counter-sync")
     switch os.args[1] {
     case "build": build()
+    case "single": build_single()
     case "audit": audit()
     case "verify": posts := load_posts(); verify("_site", posts[:])
     case "serve": serve()

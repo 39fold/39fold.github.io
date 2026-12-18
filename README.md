@@ -14,6 +14,17 @@ Requires Odin `dev-2026-11`, libcurl development libraries and cmark-gfm
 [deployment workflow](.github/workflows/pages.yml) for dependency setup. No npm
 dependencies are needed.
 
+For local builds on Pop!_OS or Ubuntu, install the linker files with
+
+```sh
+sudo apt install libcurl4-openssl-dev libcmark-gfm-dev libcmark-gfm-extensions-dev
+```
+
+Distribution versions of cmark-gfm may differ from CI. Linux builds from
+the repository root also accept local symlinks named `libcurl.so`,
+`libcmark-gfm.so` and `libcmark-gfm-extensions.so` in `.build/local/`.
+These are ignored by Git and skipped when the CI cmark library is present.
+
 If using the CI build of cmark-gfm, set the library paths first.
 
 ```sh
@@ -38,6 +49,32 @@ Optional browser tests require Node 24+.
 ```sh
 node --test --test-isolation=none tests/browser_test.mjs
 ```
+
+## Single-page reading copy
+
+Run `odin run tools/site -- single` and open `.build/single/index.html`
+directly in a browser. Keep the adjacent `images/` folder when copying it.
+This optional build leaves `_site/` and the Pages deployment alone.
+
+Odin packages the published notes, Resources and About into one document.
+It generates the dated index, topic lists, reading times (200 words per minute)
+and illustration. Article links use stable fragments such as `#note-shape-up`.
+The build checks for duplicate IDs and missing fragment targets.
+
+Navigation shows one view at a time. Notes shows the dated index, Topics shows
+topic lists, and each article, Resources and About has its own view. Heading
+and footnote links keep the containing article visible. Browser Back and
+forward navigate between views. Browser Find searches the visible view.
+
+The copy uses native contents lists and the system colour scheme.
+Tags are plain text. There are no scripts, analytics or remote fonts.
+Local PNGs load lazily where supported. Remote diagrams appear as their
+descriptions within the original source links.
+
+View selection uses CSS `:has()`. Browsers without support display the
+complete reading copy with ordinary anchor navigation. The whole archive
+must still be parsed on first open. Keep the individual published pages for
+direct links and smaller first visits.
 
 ## Writing and source layout
 

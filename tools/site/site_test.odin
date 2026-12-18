@@ -548,3 +548,21 @@ paginated_release_metadata :: proc(t:^testing.T) {
     testing.expect_value(t,len(assets),101)
     testing.expect_value(t,assets[100].download_count,i64(42))
 }
+
+@(test)
+single_document_links :: proc(t: ^testing.T) {
+    arena: virtual.Arena
+    defer virtual.arena_destroy(&arena)
+    context.allocator = virtual.arena_allocator(&arena)
+    p := Post{url="/posts/first.html", content=`<h2 id="intro">Intro</h2>
+        <a id="ref" href='#intro'>Here</a><a href="second.html#intro">Next</a>
+        <a href="https://example.org/#intro">Elsewhere</a>
+        <code>id="intro" href="#intro"</code><img src="https://example.org/a.png" alt="A &amp; B">`}
+    result := single_content(p)
+    for expected in ([]string{
+        `<h3 id="note-first:intro">Intro</h3>`, `id="note-first:ref" href='#note-first%3Aintro'`,
+        `href="#note-second%3Aintro"`, `href="https://example.org/#intro"`,
+        `<code>id="intro" href="#intro"</code>A &amp; B`,
+    }) { testing.expect(t, strings.contains(result, expected), expected) }
+    testing.expect(t, !strings.contains(result, "<img"))
+}
