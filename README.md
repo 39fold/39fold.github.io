@@ -51,6 +51,25 @@ On `main`, it publishes the verified artifact to GitHub Pages. The site has
 one HTML entry point. Old links to individual HTML files will return a 404.
 The workflow also copies the existing `robots.txt` for crawlers.
 
+## Approximate page opens
+
+The deployment job adds CSS only to the published copy. A browser requests
+`site.gif` for the document and a separate image for the selected note or
+section. Headings and footnotes share their article's image. Local builds and
+pull requests skip counting. If setup fails, the original site still deploys.
+
+The **Deploy site** run summary ranks lifetime image requests at deployment
+time. For current totals, look at the `download_count` fields in the
+[GitHub release data](https://api.github.com/repos/39fold/39fold.github.io/releases/tags/page-counts-v1).
+Keep the `page-counts-v1` prerelease and its assets intact. Replacing an image
+resets its count and downloading one can increase it.
+
+These are rough popularity signals. Caching and blockers can miss opens.
+Reloads, bots and manual downloads can inflate totals. Direct article visits
+contribute to both the site and article counts. The site sets no cookies or
+visitor IDs. GitHub receives normal image requests, including network and
+browser information. Counts cannot distinguish people or track outbound clicks.
+
 ## Credits
 
 The HTML renderer and margin-note layout adapt

@@ -35,12 +35,17 @@ jobs:
           odin build tools/site -out:.build/site -o:speed -vet
           .build/site audit
           .build/site build
+          python3 -B -m unittest discover -s tests -p test_page_counts.py
           cp site/robots.txt _site/
-      - name: Upload verified site
+      - name: Pass the verified site to the protected deployment job
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-        uses: actions/upload-pages-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
-          path: _site
+          name: site-build
+          path: |
+            _site/
+            tools/page_counts.py
+          if-no-files-found: error
 
   publish:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
@@ -48,12 +53,25 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     permissions:
+      contents: write
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
     steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: site-build
+      - name: Prepare GitHub-only page counts
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/page_counts.py
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
       - name: Deploy
         id: deployment
         continue-on-error: true
