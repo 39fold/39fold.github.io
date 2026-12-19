@@ -255,6 +255,43 @@ single_document_links :: proc(t: ^testing.T) {
 }
 
 @(test)
+vault_assembly :: proc(t: ^testing.T) {
+    arena: virtual.Arena
+    defer virtual.arena_destroy(&arena)
+    context.allocator = virtual.arena_allocator(&arena)
+    svg := vault_svg()
+    testing.expect_value(t, strings.count(svg, `class="vault-rib`), 78)
+    testing.expect_value(t, strings.count(svg, `class="vault-rib vault-key"`), 1)
+    for marker in ([]string{"<script", "<video", "src=", "<!-- VAULT", "<!-- RIBS"}) {
+        testing.expect(t, !strings.contains(svg, marker), marker)
+    }
+    offline := single_content(Post{url="/about.html", content=svg})
+    testing.expect(t, strings.contains(offline, `id="about:vault-interior"`))
+    testing.expect(t, strings.contains(offline, `fill="url(#about:vault-interior)"`))
+    testing.expect_value(t, strings.count(offline, `class="vault-rib`), 78)
+}
+
+@(test)
+portfolio_navigation :: proc(t: ^testing.T) {
+    arena: virtual.Arena
+    defer virtual.arena_destroy(&arena)
+    context.allocator = virtual.arena_allocator(&arena)
+    home := home_content()
+    testing.expect(t, strings.contains(home, `id="work"`))
+    testing.expect(t, strings.contains(home, `href="/about.html"`))
+    testing.expect(t, strings.contains(home, `href="/notes.html"`))
+    testing.expect(t, !strings.contains(home, "data-search"))
+    path, fragment, local := resolve_link("/about.html", "/#work")
+    testing.expect(t, local && path == "/index.html" && fragment == "work")
+    testing.expect_value(t, single_id(path, fragment), "work")
+    offline := single_content(Post{url="/index.html", content=home_content()})
+    for expected in ([]string{`<h1>`, `id="work"`, `href="#work"`, `href="#index"`, `href="#about"`}) {
+        testing.expect(t, strings.contains(offline, expected), expected)
+    }
+    testing.expect(t, !strings.contains(offline, `href="/`))
+}
+
+@(test)
 embedded_image :: proc(t: ^testing.T) {
     arena: virtual.Arena
     defer virtual.arena_destroy(&arena)

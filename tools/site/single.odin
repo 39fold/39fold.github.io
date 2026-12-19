@@ -114,12 +114,12 @@ single_index :: proc(posts: []Post) -> string {
 single_page :: proc(posts: []Post) -> string {
     b := strings.builder_make()
     template := replace(#load("../../site/single.html", string), "<!-- STYLE -->", #load("../../site/single.css", string))
-    lines := strings.builder_make()
-    for i in 0..<28 {
-        fmt.sbprintf(&lines, `<path d="M-6 %d C90 %d 104 %d 206 %d S340 %d 426 %d V248 H-6Z"/>`,
-            150+2*i, 155+i, 22+6*i, 103+4*i, 40+6*i, 76+5*i)
-    }
-    strings.write_string(&b, replace(template, "<!-- LINES -->", strings.to_string(lines)))
+    mark := #load("../../site/mark.svg", string)
+    template = replace(template, "<!-- FAVICON -->", base64.encode(transmute([]byte)mark))
+    template = replace(template, "<!-- MARK -->", mark)
+    template = replace(template, "<!-- HOME_STYLE -->", #load("../../site/home.css", string))
+    home := Post{url="/index.html", content=home_content()}
+    strings.write_string(&b, replace(template, "<!-- HOME -->", single_content(home)))
     strings.write_string(&b, single_index(posts))
     strings.write_string(&b, `</section></div><section id="topics" class="view"><h2>Topics</h2>`)
     for topic in topic_archives_for(posts) {
@@ -142,6 +142,7 @@ single_page :: proc(posts: []Post) -> string {
         fmt.sbprintf(&b, `<article id="%s" class="view"><h2>%s</h2>%s</article>`, name, escape(p.title), single_content(p))
     }
     strings.write_string(&b, `</main><footer><a href="#top">↑ Top</a> · Generated with Odin · <a href="https://github.com/39fold/39fold.github.io">Source</a> · <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>`)
+    strings.write_string(&b, single_content(Post{url="/index.html", content=#load("../../site/colophon.html", string)}))
     strings.write_string(&b, "</footer></body></html>")
     return strings.to_string(b)
 }
