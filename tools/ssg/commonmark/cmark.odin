@@ -25,7 +25,7 @@ Node_Type :: enum c.int {
 @(private)
 use_local_libs :: ODIN_OS == .Linux &&
     #exists("../../../.build/local/libcmark-gfm.so") &&
-    !#exists("../../../.build/cmark/lib/libcmark-gfm.so")
+    #exists("../../../.build/local/libcmark-gfm-extensions.so")
 
 @(extra_linker_flags="-L.build/local" when use_local_libs else "")
 foreign import lib "system:cmark-gfm"

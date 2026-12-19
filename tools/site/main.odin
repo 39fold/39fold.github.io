@@ -7,7 +7,6 @@ import "core:strconv"
 import "core:encoding/json"
 import "core:mem/virtual"
 import "core:slice"
-import "../ssg"
 
 Post :: struct { title, date: string, tags: []string, url, content: string }
 Document :: struct { title, date, layout: string, tags: []string, draft: bool, body: string }
@@ -83,80 +82,36 @@ valid_date :: proc(s: string) -> bool {
 }
 format_date :: proc(s: string) -> string {
     check(valid_date(s), concat("invalid post date: ", s))
-    months := [12]string{"January","February","March","April","May","June","July","August","September","October","November","December"}
-    m, _ := strconv.parse_int(s[5:7]); d, _ := strconv.parse_int(s[8:])
-    return fmt.aprintf("%s %d, %s", months[m-1], d, s[:4])
-}
-apply_template :: proc(p: Post, navigation: string = "") -> string {
-    template := site_shell(#load("../../site/post-template.html", string), p.url)
-    metadata := strings.builder_make()
-    if p.date != "" { fmt.sbprintf(&metadata, "<time class=\"post-date\" datetime=\"%s\">%s</time>", p.date, format_date(p.date)) }
-    if len(p.tags) > 0 {
-        strings.write_string(&metadata, "<div class=\"post-tags\">")
-        for t in p.tags { fmt.sbprintf(&metadata, "<a class=\"post-tag\" href=\"%s\">%s</a>", tag_url(t), escape(t)) }
-        strings.write_string(&metadata, "</div>")
-    }
-    result := replace(template, "POST_TITLE", escape(p.title))
-    result = replace(result, "<!-- POST_METADATA -->", strings.to_string(metadata))
-    result = replace(result, "<!-- TABLE_OF_CONTENTS -->", table_of_contents(p.content))
-    result = replace(result, "<!-- POST_NAVIGATION -->", navigation)
-    // Content is inserted last, literally, so text cannot become a template instruction.
-    return replace(result, "<!-- POST_CONTENT will be inserted here -->", p.content)
+    d, _ := strconv.parse_int(s[8:])
+    return fmt.aprintf("%s %d, %s", month_name(s), d, s[:4])
 }
 
-copy_tree :: proc(src, dst: string) {
-    entries, err := os.read_all_directory_by_path(src, context.allocator)
-    check(err == nil, concat("cannot read ", src))
-    for entry in entries {
-        a := concat(concat(src, "/"), entry.name); b := concat(concat(dst, "/"), entry.name)
-        if entry.type == .Directory { copy_tree(a,b) } else { write(b, read(a)) }
-    }
-}
-// Preserve the existing authoring format and URLs at the SSG boundary.
-load_source :: proc(source: string, fi: os.File_Info) -> (ssg.Archetype, string, bool) {
-    name := fi.name
-    check(len(name) > 14 && valid_date(name[:10]) && name[10] == '-', concat("invalid filename: ", name))
-    d := front_matter(source, name)
-    if d.draft { return ssg.Archetype{draft = true}, "", true }
-    check(d.title != "" && d.layout == "post" && len(d.tags) > 0, concat(name, ": title, layout and tags required"))
-    check(d.date == name[:10], concat(name, ": date does not match filename"))
-    return ssg.Archetype{
-        title = d.title, date = d.date, tags = d.tags,
-        slug = name[11:len(name)-3],
-        url = concat(concat("/posts/", name[11:len(name)-3]), ".html"),
-    }, d.body, true
-}
-article_template :: proc(a: ssg.Archetype, html: string) -> string {
-    return apply_template(Post{title = a.title, date = a.date, tags = a.tags, url = a.url, content = html})
-}
-posts_from_articles :: proc(articles: []ssg.Article) -> [dynamic]Post {
+// Paths in the Markdown remain stable. The single document maps them to fragments.
+load_posts :: proc() -> [dynamic]Post {
     posts: [dynamic]Post
     urls := make(map[string]bool)
-    for a in articles {
-        check(!urls[a.url], concat("duplicate URL: ", a.url))
-        urls[a.url] = true
-        tags := make([]string, len(a.tags))
-        for tag, i in a.tags { tags[i] = strings.clone(tag) }
-        append(&posts, Post{strings.clone(a.title), strings.clone(a.date), tags, strings.clone(a.url), strings.clone(a.html)})
+    files, err := os.read_all_directory_by_path("content/posts", context.allocator)
+    check(err == nil, "cannot read content/posts")
+    for file in files {
+        name := file.name
+        if file.type == .Directory || !strings.has_suffix(name, ".md") { continue }
+        check(len(name) > 14 && valid_date(name[:10]) && name[10] == '-', concat("invalid filename: ", name))
+        d := front_matter(read(file.fullpath), name)
+        if d.draft { continue }
+        check(d.title != "" && d.layout == "post" && len(d.tags) > 0, concat(name, ": title, layout and tags required"))
+        check(d.date == name[:10], concat(name, ": date does not match filename"))
+        post_slug := name[11:len(name)-3]
+        check(!strings.has_suffix(post_slug, ".html"), concat("invalid slug: ", post_slug))
+        url := fmt.aprintf("/posts/%s.html", post_slug)
+        check(!urls[url], concat("duplicate URL: ", url))
+        urls[url] = true
+        append(&posts, Post{d.title, d.date, d.tags, url, markdown(d.body)})
     }
-    slice.sort_by(posts[:], proc(a,b: Post) -> bool { if a.date != b.date { return a.date > b.date }; return a.title < b.title })
+    slice.sort_by(posts[:], proc(a,b: Post) -> bool {
+        if a.date != b.date { return a.date > b.date }
+        return a.title < b.title
+    })
     return posts
-}
-load_posts :: proc(output: string = "") -> [dynamic]Post {
-    if normalizations == nil { init_normalizations() }
-    website: ssg.Website
-    website.perm_allocator = virtual.arena_allocator(&website.perm_arena)
-    website.scratch_allocator = virtual.arena_allocator(&website.scratch_arena)
-    defer virtual.arena_destroy(&website.perm_arena)
-    defer virtual.arena_destroy(&website.scratch_arena)
-    website.articles.allocator = website.perm_allocator
-    website.site = ssg.Site{
-        output = output, load_source = load_source, article_template = article_template,
-        home_template = home_template, heading_slug = slug,
-    }
-    check(ssg.handle_articles(&website, "content/posts"), "cannot generate articles")
-    if output != "" { check(ssg.build_home(&website), "cannot generate homepage") }
-    return posts_from_articles(website.articles[:])
 }
 
 load_page :: proc(name: string) -> Post {
@@ -165,51 +120,24 @@ load_page :: proc(name: string) -> Post {
     check(len(lines)>0 && strings.has_prefix(lines[0], "# "), concat(name, ": missing page title"))
     title := d.title; if title == "" { title = lines[0][2:] }
     body := strings.trim_space(strings.trim_prefix(strings.trim_space(d.body), lines[0]))
-    return Post{title=title, url=fmt.aprintf("/%s.html", name), content=markdown(body)}
+    content := markdown(body)
+    return Post{title=title, url=fmt.aprintf("/%s.html", name), content=content}
 }
 
-build :: proc() {
-    // Stage a complete site before replacing the last successful output.
-    _ = os.remove_all("_site.next")
-    check(os.make_directory_all("_site.next/posts") == nil, "cannot create output")
-    for name in ([]string{"favicon.ico","robots.txt","search.js","sidenotes.js","style.css","theme.js","visitor-counter.js"}) { write(concat("_site.next/", name), read(concat("site/", name))) }
-    copy_tree("site/images", "_site.next/images")
-    posts := load_posts("_site.next")
-    build_listings("_site.next", posts[:])
-    for p, i in posts { write(concat("_site.next", p.url), apply_template(p, post_navigation(posts[:], i))) }
-    write("_site.next/404.html", site_shell(#load("../../site/404.html", string), "/404.html"))
-    index, jerr := json.marshal(posts[:], {}); check(jerr == nil, "cannot encode post index")
-    write("_site.next/posts.json", string(index))
-    for name in ([]string{"about", "aihub"}) {
-        page := load_page(name)
-        write(concat("_site.next", page.url), apply_template(page))
-    }
-    snapshot := read_snapshot()
-    snapshot_json, _ := json.marshal(snapshot, {})
-    write("_site.next/counter/visitors.json", string(snapshot_json))
-    verify("_site.next", posts[:])
-    _ = os.remove_all("_site")
-    check(os.rename("_site.next", "_site") == nil, "cannot publish build directory")
-    fmt.printf("Built %d posts and 2 standalone pages.\n", len(posts))
-}
-home_template :: proc(website: ^ssg.Website) -> string {
-    posts := posts_from_articles(website.articles[:])
-    return listing_page(posts[:], "Notes")
-}
+STANDALONE_PAGES :: [?]string{"about", "aihub"}
+
 main :: proc() {
     arena: virtual.Arena
     defer virtual.arena_destroy(&arena)
     context.allocator = virtual.arena_allocator(&arena)
-    check(len(os.args) >= 2, "Usage: odin run tools/site -- build|single|audit|verify|serve|check-links|counter-sync")
+    usage :: "Usage: odin run tools/site -- build|single|audit|verify"
+    check(len(os.args) == 2, usage)
     switch os.args[1] {
-    case "build": build()
-    case "single": build_single()
+    case "build": build_single("_site")
+    case "single": build_single(".build/single")
     case "audit": audit()
-    case "verify": posts := load_posts(); verify("_site", posts[:])
-    case "serve": serve()
-    case "counter-sync": counter_sync()
-    case "check-links": check_links()
-    case: check(false, concat("unknown command: ", os.args[1]))
+    case "verify": verify(read("_site/index.html"), load_posts()[:])
+    case: check(false, usage)
     }
 }
 

@@ -1,16 +1,18 @@
 package main
 
+import "core:encoding/base64"
 import "core:encoding/endian"
 import "core:fmt"
+import "core:os"
 import "core:strings"
 import "core:unicode"
 import "core:unicode/utf8"
 
-// A separate, directly openable reading copy. Slugs stay stable as posts are added.
+// Preserve the source slug and namespace each article’s heading and note IDs.
 single_id :: proc(path: string, fragment := "") -> string {
     name := strings.trim_suffix(strings.trim_prefix(path, "/"), ".html")
-    if name == "index" { name = "top" }
-    if name == "archive" { name = "index" }
+    if name == "index" { return fragment if fragment != "" else "top" }
+    if name == "archive" || name == "notes" { name = "index" }
     if strings.has_prefix(name, "posts/") { name = concat("note-", name[6:]) }
     if fragment != "" { return strings.concatenate({name, ":", fragment}) }
     return name
@@ -30,8 +32,8 @@ single_image :: proc(token: HTML_Token, page: string) -> string {
     bytes := transmute([]byte)data
     width := endian.unchecked_get_u32be(bytes[16:20])
     height := endian.unchecked_get_u32be(bytes[20:24])
-    return fmt.aprintf(`<img loading="lazy" src="%s" alt="%s" width="%d" height="%d">`,
-        escape(replace(path[1:], " ", "%20")), escape(alt), width, height)
+    return fmt.aprintf(`<img loading="lazy" src="data:image/png;base64,%s" alt="%s" width="%d" height="%d">`,
+        base64.encode(bytes), escape(alt), width, height)
 }
 
 // Rewrite actual attributes only, leaving literal code examples and prose intact.
@@ -44,7 +46,7 @@ single_content :: proc(p: Post) -> string {
         token, ok := html_next(&scanner)
         if !ok { break }
         // The site title and article titles occupy heading levels one and two.
-        if len(token.name) == 2 && token.name[0] == 'h' && token.name[1] >= '1' && token.name[1] <= '5' {
+        if p.url != "/index.html" && len(token.name) == 2 && token.name[0] == 'h' && token.name[1] >= '1' && token.name[1] <= '5' {
             digit := token.start + (3 if token.closing else 2)
             strings.write_string(&b, p.content[offset:digit])
             strings.write_byte(&b, max('3', token.name[1]+1))
@@ -61,10 +63,14 @@ single_content :: proc(p: Post) -> string {
         for {
             key, value, found := html_next_attribute(&attrs)
             if !found { break }
-            if key != "id" && key != "href" { continue }
+            // Keep SVG paint references in the same namespace as their gradients.
+            paint := key == "fill" && strings.has_prefix(value, "url(#") && strings.has_suffix(value, ")")
+            if key != "id" && key != "href" && !paint { continue }
             decoded, _ := html_attribute(token, key)
             target := single_id(p.url, decoded)
-            if key == "href" {
+            if paint {
+                target = fmt.aprintf("url(#%s)", single_id(p.url, decoded[5:len(decoded)-1]))
+            } else if key == "href" {
                 path, fragment, local := resolve_link(p.url, decoded)
                 if !local { continue }
                 target = fragment_href(single_id(path, fragment))
@@ -98,7 +104,7 @@ single_index :: proc(posts: []Post) -> string {
             rest := strings.trim_prefix(title[size:], "\uFE0F")
             if strings.has_prefix(rest, " ") { title = rest[1:] }
         }
-        minutes := max(1, (len(strings.fields(search_text(p.content)))+199)/200)
+        minutes := max(1, (len(strings.fields(visible_text(p.content)))+199)/200)
         fmt.sbprintf(&b, `<a class="row" href="#%s"><time datetime="%s">%s %s</time><span>%s</span><small>%d min</small></a>`,
             escape(single_id(p.url)), p.date, p.date[8:], month_name(p.date)[:3], escape(title), minutes)
     }
@@ -131,29 +137,25 @@ single_page :: proc(posts: []Post) -> string {
             escape(single_id(p.url)), p.date, format_date(p.date), escape(p.title), escape(strings.join(p.tags, " · ")),
             single_content(article))
     }
-    for name in ([]string{"aihub", "about"}) {
+    for name in STANDALONE_PAGES {
         p := load_page(name)
         fmt.sbprintf(&b, `<article id="%s" class="view"><h2>%s</h2>%s</article>`, name, escape(p.title), single_content(p))
     }
-    strings.write_string(&b, `</main><footer><a href="#top">↑ Top</a> · Generated with Odin · <a href="https://github.com/ai-mindset/ai-mindset.github.io">Source</a> · <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer></body></html>`)
+    strings.write_string(&b, `</main><footer><a href="#top">↑ Top</a> · Generated with Odin · <a href="https://github.com/39fold/39fold.github.io">Source</a> · <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>`)
+    strings.write_string(&b, "</footer></body></html>")
     return strings.to_string(b)
 }
 
-build_single :: proc() {
+build_single :: proc(output: string) {
     posts := load_posts()
     html := single_page(posts[:])
-    ids := make(map[string]bool)
-    for id in attributes(html, "id") {
-        check(!ids[id], concat("Duplicate ID ", id))
-        ids[id] = true
-    }
-    for href in attributes(html, "href") {
-        if strings.has_prefix(href, "#") {
-            id, ok := percent_decode(href[1:])
-            check(ok && ids[id], concat("Missing target ", href))
-        }
-    }
-    copy_tree("site/images", ".build/single/images")
-    write(".build/single/index.html", html)
-    fmt.printf("Built .build/single/index.html (%d notes, %d bytes).\n", len(posts), len(html))
+    verify(html, posts[:])
+
+    // Stage the verified document separately to avoid serving stale assets.
+    stage := concat(output, ".next")
+    check(os.remove_all(stage) == nil, concat("cannot clear ", stage))
+    write(concat(stage, "/index.html"), html)
+    check(os.remove_all(output) == nil, concat("cannot clear ", output))
+    check(os.rename(stage, output) == nil, concat("cannot publish ", output))
+    fmt.printf("Built %s/index.html (%d notes, %d bytes).\n", output, len(posts), len(html))
 }

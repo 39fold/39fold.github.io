@@ -8,6 +8,8 @@ import "core:unicode"
 
 import cm "commonmark"
 
+CMARK_OPTIONS :: cm.Options{.Unsafe, .Footnotes}
+
 Render_State :: struct {
 	w:       ^strings.Builder,
 	plain:   ^cm.Node,
