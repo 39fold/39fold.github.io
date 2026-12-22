@@ -32,8 +32,10 @@ single_image :: proc(token: HTML_Token, page: string) -> string {
     bytes := transmute([]byte)data
     width := endian.unchecked_get_u32be(bytes[16:20])
     height := endian.unchecked_get_u32be(bytes[20:24])
-    return fmt.aprintf(`<img loading="lazy" src="data:image/png;base64,%s" alt="%s" width="%d" height="%d">`,
-        base64.encode(bytes), escape(alt), width, height)
+    loading, _ := html_attribute(token, "loading")
+    if loading != "eager" { loading = "lazy" }
+    return fmt.aprintf(`<img loading="%s" src="data:image/png;base64,%s" alt="%s" width="%d" height="%d">`,
+        loading, base64.encode(bytes), escape(alt), width, height)
 }
 
 // Rewrite actual attributes only, leaving literal code examples and prose intact.
