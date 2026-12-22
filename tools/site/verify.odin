@@ -4,7 +4,6 @@ import "core:fmt"
 import "core:net"
 import "core:os"
 import "core:strings"
-import "core:encoding/json"
 import "core:strconv"
 
 without_fences :: proc(body: string) -> string {
@@ -24,7 +23,7 @@ audit :: proc() {
             path := concat(concat(dir, "/"), entry.name)
             d := front_matter(read(path), path)
             prose := without_fences(d.body)
-            for bad in ([]string{"—", "–", "\\ ", "{{ site.baseurl", "{% link", "https://ai-mindset.github.io/", "raw.githubusercontent.com/ai-mindset/ai-mindset.github.io"}) {
+            for bad in ([]string{"—", "–", "\\ ", "{{ site.baseurl", "{% link", "https://39fold.github.io/", "raw.githubusercontent.com/39fold/39fold.github.io"}) {
                 check(!strings.contains(prose, bad), concat(concat(path, ": disallowed content pattern: "), bad))
             }
             if dir == "content/posts" { check(strings.contains(prose, "**TL;DR:**") && strings.contains(prose, "<!--more-->"), concat(path, ": missing summary or excerpt marker")) }
@@ -73,7 +72,7 @@ site_authority :: proc(authority: string) -> bool {
         port := authority[colon+1:]
         if port != "" && strings.trim_left(port, "0") != "443" { return false }
     }
-    return strings.equal_fold(host, "ai-mindset.github.io")
+    return strings.equal_fold(host, "39fold.github.io")
 }
 
 resolve_link :: proc(page, ref: string) -> (string,string,bool) {
@@ -100,72 +99,34 @@ resolve_link :: proc(page, ref: string) -> (string,string,bool) {
         if segment==".." { check(len(clean)>0,"link escapes site"); resize(&clean,len(clean)-1) } else { append(&clean,segment) }
     }
     target:=concat("/", strings.join(clean[:],"/"))
-    if strings.has_suffix(path,"/") { target=concat(target,"/index.html") }; if target=="/" { target="/index.html" }
+    if target == "/" { target = "/index.html" } else if strings.has_suffix(path, "/") { target = concat(target, "/index.html") }
     return target,fragment,true
 }
 
-valid_counter_markup :: proc(html, page, release: string) -> bool {
-    scanner := HTML_Scanner{source=html}
-    defer delete(scanner.elements)
-    enabled := page != "/404.html"
-    expected := release if enabled else ""
-    marker, script := false, false
-    for {
-        token, ok := html_next(&scanner)
-        if !ok { break }
-        if token.name == "" || token.closing { continue }
-        if value, found := html_attribute(token,"data-visitor-counter"); found {
-            if marker || value != expected { return false }
-            marker = true
-        }
-        if token.name != "script" || token.namespace != .HTML { continue }
-        src, found := html_attribute(token,"src")
-        if !found { continue }
-        target, _, internal := resolve_link(page, src)
-        if !internal || target != "/visitor-counter.js" { continue }
-        kind, _ := html_attribute(token,"type")
-        if !enabled || script || !strings.equal_fold(strings.trim_space(kind),"module") { return false }
-        script = true
+verify :: proc(html: string, posts: []Post) {
+    check(strings.has_prefix(html, "<!DOCTYPE html>") && strings.contains(html, "</html>"), "incomplete HTML")
+    for placeholder in ([]string{"<!-- VAULT", "<!-- RIBS", "<!-- HOME", "<!-- MARK", "<!-- FAVICON", "<!-- STYLE", "<!-- LINES"}) {
+        check(!strings.contains(html, placeholder), concat("Unresolved template: ", placeholder))
     }
-    return marker && script == enabled
-}
-
-verify :: proc(root: string, posts: []Post) {
-    check(len(posts)>0,"empty post index")
-    snapshot:Snapshot; check(json.unmarshal((transmute([]byte)read(concat(root, "/counter/visitors.json"))),&snapshot)==nil && valid_snapshot(snapshot),"invalid generated snapshot")
-    pages:[dynamic]string
-    for p in posts { append(&pages,p.url) }
-    for a in archives_for(posts) { append(&pages,a.url) }
-    for a in topic_archives_for(posts) { append(&pages,a.url) }
-    append(&pages,"/index.html","/archive.html","/about.html","/aihub.html","/404.html")
-    for page in pages {
-        html:=read(concat(root,page))
-        check(strings.has_prefix(html,"<!DOCTYPE html>"),concat(page, ": not HTML"))
-        check(valid_counter_markup(html,page,snapshot.release),concat(page, ": invalid counter marker or script"))
-        for placeholder in ([]string{"POST_TITLE","POST_DATE","<!-- POST_CONTENT","<!-- INITIAL_POSTS","<!-- VISITOR_COUNT","<!-- PAGE_TITLE","<!-- LIST_TITLE","<!-- TAG_LINKS","<!-- DATE_LINKS","<!-- SITE_HEADER","<!-- SITE_FOOTER","<!-- NAV_","<!-- POST_METADATA","<!-- POST_NAVIGATION","<!-- TABLE_OF_CONTENTS","<!-- LIST_CONTEXT","<!-- LIST_DESCRIPTION","<!-- SEARCH_LABEL","<!-- TOPIC_LINKS","<!-- TAG_COUNT"}) { check(!strings.contains(html,placeholder),concat(page, ": unresolved template")) }
-        for scripting_disabled in ([]bool{false,true}) {
-            for key in ([]string{"href","src"}) {
-                for ref in attributes(html,key,scripting_disabled) {
-                    target,fragment,internal:=resolve_link(page,ref); if !internal { continue }
-                    check(os.exists(concat(root,target)),concat(concat(page, ": missing link "), ref))
-                    if fragment!="" && !(key == "src" && strings.has_suffix(target, ".js")) { check(html_has_id(read(concat(root,target)),fragment,scripting_disabled),concat(concat(page, ": missing fragment "), ref)) }
-                }
-            }
+    ids := make(map[string]bool)
+    for id in attributes(html, "id") {
+        check(id != "" && !ids[id], concat("Empty or duplicate ID: ", id))
+        ids[id] = true
+    }
+    for id in ([]string{"index", "topics"}) { check(ids[id], concat("Missing view: ", id)) }
+    for name in STANDALONE_PAGES { check(ids[name], concat("Missing page: ", name)) }
+    for p in posts { check(ids[single_id(p.url)], concat("Missing article: ", p.url)) }
+    for href in attributes(html, "href") {
+        if strings.has_prefix(href, "#") {
+            id, ok := percent_decode(href[1:])
+            check(ok && ids[id], concat("Missing target: ", href))
+        } else {
+            _, _, local := resolve_link("/index.html", href)
+            check(!local, concat("Unconverted local link: ", href))
         }
     }
-    search_index: map[string]string
-    check(json.unmarshal((transmute([]byte)read(concat(root,"/search-index.json"))), &search_index)==nil,"invalid search index")
-    check(len(search_index)==len(posts),"search index membership differs from posts")
-    for p in posts { check(strings.contains(search_index[p.url],p.title),concat("missing searchable post: ",p.url)) }
-    fmt.printf("Verified %d posts, archives, search index and all standalone pages.\n",len(posts))
-}
-check_links :: proc() {
-    posts:=load_posts(); seen:=make(map[string]bool)
-    for p in posts { for key in ([]string{"href","src"}) { for url in attributes(p.content,key) {
-        if !strings.has_prefix(url,"https://") && !strings.has_prefix(url,"http://") { continue }
-        if seen[url] { continue }; seen[url]=true
-        _,status:=request("HEAD",url,"",false)
-        check(status>0 && (status<400 || status==401 || status==403 || status==405 || status==429),fmt.aprintf("external link failed (HTTP %d): %s",status,url))
-    } } }
-    fmt.printf("Checked %d external links.\n",len(seen))
+    for src in attributes(html, "src") {
+        check(strings.has_prefix(src, "data:image/png;base64,"), "Non-embedded image or script")
+    }
+    fmt.printf("Verified %d notes, %d pages and all fragment links.\n", len(posts), len(STANDALONE_PAGES))
 }

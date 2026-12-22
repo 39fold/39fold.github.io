@@ -5,8 +5,6 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
-  schedule:
-    - cron: "17 * * * *"
 
 permissions:
   contents: read
@@ -15,123 +13,51 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
 
-env:
-  CMARK_VERSION: 0.29.0.gfm.13
-  LIBRARY_PATH: ${{ github.workspace }}/.build/cmark/lib
-  LD_LIBRARY_PATH: ${{ github.workspace }}/.build/cmark/lib
-
 jobs:
-  validate:
+  build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Install native dependencies
-        run: sudo apt-get update && sudo apt-get install -y libcurl4-openssl-dev cmake
+      - name: Install Markdown parser
+        run: sudo apt-get update && sudo apt-get install -y libcmark-gfm-dev libcmark-gfm-extensions-dev
       - name: Set up pinned Odin
         uses: laytan/setup-odin@v2
         with:
           token: ${{ github.token }}
           release: dev-2026-11
-      - name: Cache pinned Markdown libraries
-        id: cmark
-        uses: actions/cache@v5
-        with:
-          path: .build/cmark
-          key: cmark-ubuntu-24.04-${{ runner.arch }}-${{ env.CMARK_VERSION }}-${{ hashFiles('.github/workflows/pages.yml') }}
-      - name: Check out pinned Markdown dependency
-        if: steps.cmark.outputs.cache-hit != 'true'
-        uses: actions/checkout@v6
-        with:
-          repository: github/cmark-gfm
-          ref: ${{ env.CMARK_VERSION }}
-          path: .build/cmark-src
-          persist-credentials: false
-      - name: Build Markdown libraries on cache miss
-        if: steps.cmark.outputs.cache-hit != 'true'
-        run: |
-          cmake -S .build/cmark-src -B .build/cmark-build \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DCMAKE_INSTALL_PREFIX="$GITHUB_WORKSPACE/.build/cmark" \
-            -DCMARK_TESTS=OFF -DCMARK_STATIC=OFF -DCMARK_SHARED=ON
-          cmake --build .build/cmark-build --parallel 2
-          cmake --install .build/cmark-build
-      - name: Compile Odin tooling
-        run: odin build tools/site -out:.build/blog -o:speed -vet
-      - name: Set up browser-test runtime
-        uses: actions/setup-node@v6
-        with:
-          node-version: '24'
-          package-manager-cache: false
-      - name: Test and audit
+      - name: Test, audit and build
         run: |
           odin test tools/site
-          node --test tests/browser_test.mjs
-          .build/blog audit
-      - name: Build and verify preview
-        if: github.event_name == 'pull_request' || github.ref != 'refs/heads/main'
-        run: .build/blog build
-      - name: Package tested tooling
+          mkdir -p .build
+          odin build tools/site -out:.build/site -o:speed -vet
+          .build/site audit
+          .build/site build
+          cp site/robots.txt _site/
+      - name: Upload verified site
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-        run: tar -C .build -czf .build/site-toolchain.tar.gz blog cmark/lib
-      - name: Upload tested tooling
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-pages-artifact@v4
         with:
-          name: site-toolchain
-          path: .build/site-toolchain.tar.gz
-          if-no-files-found: error
-          include-hidden-files: true
-          retention-days: 7
+          path: _site
 
   publish:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    needs: validate
+    needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 25
-    env:
-      PAGES_ARTIFACT_NAME: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
     permissions:
-      contents: write
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      - name: Install HTTP runtime dependency
-        run: sudo apt-get update && sudo apt-get install -y libcurl4-openssl-dev
-      - name: Download tested tooling
-        uses: actions/download-artifact@v7
-        with:
-          name: site-toolchain
-          path: .build
-      - name: Unpack tested tooling
-        run: tar -xzf .build/site-toolchain.tar.gz -C .build
-      - name: Synchronize cumulative browser estimate
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: .build/blog counter-sync
-      - name: Build and verify published site
-        run: .build/blog build
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
-      - name: Upload site
-        uses: actions/upload-pages-artifact@v4
-        with:
-          name: ${{ env.PAGES_ARTIFACT_NAME }}
-          path: _site
       - name: Deploy
         id: deployment
         continue-on-error: true
         uses: actions/deploy-pages@v4
-        with:
-          artifact_name: ${{ env.PAGES_ARTIFACT_NAME }}
       # The artifact service can return a stale listing just after upload.
       - name: Wait before retrying deployment
         if: steps.deployment.outcome == 'failure'
@@ -140,5 +66,3 @@ jobs:
         if: steps.deployment.outcome == 'failure'
         id: deployment_retry
         uses: actions/deploy-pages@v4
-        with:
-          artifact_name: ${{ env.PAGES_ARTIFACT_NAME }}
