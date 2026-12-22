@@ -38,6 +38,7 @@ structure with an extraordinary economy of design.
 That economy of design is what I aspire to in software.
 
 [Engineering notes](/notes.html) ·
+[Sourcegrove](/sourcegrove.html) ·
 [Distil](https://github.com/39fold/distil) ·
 [Poke](https://github.com/39fold/poke) ·
 [Bundlr](https://github.com/39fold/bundlr)

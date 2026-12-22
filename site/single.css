@@ -54,7 +54,7 @@ time, small, .tags, footer { color: var(--soft) }
   main > #home { display: block }
   main:has(> .view:not(#home):target, > .view:not(#home) :target) > #home { display: none }
   main > .view:target, main > .view:has(:target) { display: block }
-  body:has(#work:target) header a[href="#work"],
+  body:has(#work:target, #sourcegrove:target, #sourcegrove :target) header a[href="#work"],
   body:has(#index:target, #index :target) a[href="#index"],
   body:has(#topics:target, #topics :target) a[href="#topics"],
   body:has(#aihub:target, #aihub :target) a[href="#aihub"],
@@ -70,6 +70,33 @@ summary { cursor: pointer; padding: .8rem 0 }
 li { margin-bottom: .4em }
 ul, ol { padding-left: 1.35em }
 img { display: block; max-width: 100%; height: auto; margin: 1rem auto }
+#sourcegrove { max-width: none }
+#sourcegrove > :is(h2, h3, p, details) { max-width: 39rem; margin-inline: auto }
+#sourcegrove figure { max-width: 46rem; margin: 1.5rem auto 2.5rem }
+#sourcegrove img { border-radius: .75rem; outline: 1px solid var(--rule); outline-offset: -1px }
+#sourcegrove figcaption { font-size: .94rem; line-height: 1.5; color: var(--soft) }
+#sourcegrove summary { color: var(--accent); font-weight: 600 }
+#sourcegrove details figure { margin: .5rem auto 1rem }
+.wiki-graph { position: relative; margin-bottom: 1rem }
+#sourcegrove .wiki-graph img { margin: 0; width: 100% }
+.wiki-graph a { position: absolute; width: 2rem; height: 2rem; transform: translate(-50%, -50%); border-radius: 50% }
+.wiki-graph a:is(:hover, :focus-visible) { z-index: 1; outline: 2px solid #bed5ac }
+.wiki-graph a:is(:hover, :focus-visible)::after { content: attr(aria-label); position: absolute; left: 50%; bottom: 100%; transform: translateX(-30%); width: max-content; padding: .2rem .55rem; background: #edf0e8; color: #18211b; border-radius: .35rem; font-size: .88rem }
+.notebook { max-width: 39rem; margin: 1.5rem auto 2.5rem; border-top: 1px solid var(--rule) }
+.notebook details ul { columns: 2; padding: 0; list-style: none }
+.notebook details li { break-inside: avoid }
+.wiki-page { padding: 1.2rem; border: 1px solid var(--rule); border-radius: .7rem; margin-top: 1rem; font-size: 1rem; line-height: 1.55 }
+.wiki-page h4 { margin: 0; font: bold 1.5rem/1.2 Georgia, serif }
+.wiki-page h5 { margin: 1.5rem 0 .6rem; font-size: .85rem; text-transform: uppercase; letter-spacing: .08em }
+.wiki-page > a { font-size: .9rem }
+.wiki-page ul { padding: 0; list-style: none }
+.wiki-page li { border-top: 1px solid var(--rule); padding-top: .75rem }
+.wiki-page li a { font-weight: 600 }
+.wiki-page li p { color: var(--soft); margin: .35rem 0 1rem }
+@supports selector(:has(*)) {
+  .wiki-page { display: none }
+  .wiki-page:target, .notebook:not(:has(.wiki-page:target)) .wiki-page[id$=":the-test-rig"] { display: block }
+}
 pre, table { display: block; overflow: auto; font-size: .9em; border-collapse: collapse }
 th, td, pre { padding: .6em; border: 1px solid var(--rule) }
 blockquote, .sidenote-entry { display: block; margin: 1rem 0; padding-left: 1rem; border-left: 2px solid var(--accent); color: var(--soft) }

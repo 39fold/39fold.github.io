@@ -33,7 +33,6 @@ metadata_wrapped_tag_list :: proc(t:^testing.T) {
 
 @(test)
 markdown_compatibility :: proc(t:^testing.T) {
-    defer normalizations=nil
     arena:virtual.Arena
     defer virtual.arena_destroy(&arena)
     context.allocator=virtual.arena_allocator(&arena)
@@ -78,7 +77,7 @@ markdown_parallel_parsers :: proc(t:^testing.T) {
             arena: virtual.Arena
             defer virtual.arena_destroy(&arena)
             context.allocator = virtual.arena_allocator(&arena)
-            // Concurrent first use must not register cmark's global flags twice.
+            // Parsing and note numbering must be independent across documents.
             sync.barrier_wait(&state.barrier)
             passed := true
             for _ in 0..<16 {
@@ -285,7 +284,7 @@ portfolio_navigation :: proc(t: ^testing.T) {
     testing.expect(t, local && path == "/index.html" && fragment == "work")
     testing.expect_value(t, single_id(path, fragment), "work")
     offline := single_content(Post{url="/index.html", content=home_content()})
-    for expected in ([]string{`<h1>`, `id="work"`, `href="#work"`, `href="#index"`, `href="#about"`}) {
+    for expected in ([]string{`<h1>`, `id="work"`, `href="#work"`, `href="#index"`, `href="#about"`, `href="#sourcegrove"`}) {
         testing.expect(t, strings.contains(offline, expected), expected)
     }
     testing.expect(t, !strings.contains(offline, `href="/`))

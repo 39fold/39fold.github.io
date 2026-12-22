@@ -4,6 +4,8 @@ import "core:strings"
 import "core:unicode"
 import "core:strconv"
 import "core:mem/virtual"
+import "core:os"
+import "core:sync"
 import "../ssg"
 
 escape :: proc(s: string) -> string {
@@ -28,7 +30,6 @@ slug :: proc(s: string) -> string {
 }
 // Standalone pages use the same renderer as the article pipeline.
 markdown :: proc(source: string) -> string {
-    if normalizations == nil { init_normalizations() }
     arena: virtual.Arena
     defer virtual.arena_destroy(&arena)
     return strings.clone(ssg.render_html(&arena, source, slug))
@@ -37,7 +38,10 @@ markdown :: proc(source: string) -> string {
 // Unicode NFKD minus combining marks, generated from Unicode 13.0.0.
 // Immutable mapping data avoids a new runtime dependency for stable URL anchors.
 normalizations: map[rune]string
+normalizations_once: sync.Once
 init_normalizations :: proc() {
+    // This shared, immutable table must outlive individual render/test arenas.
+    context.allocator = os.heap_allocator()
     normalizations = make(map[rune]string)
     for line in strings.split_lines(#load("nfkd.tsv", string)) {
         at:=strings.index_byte(line,'\t'); if at<0 { continue }
@@ -46,7 +50,7 @@ init_normalizations :: proc() {
     }
 }
 normalize :: proc(s:string) -> string {
-    if normalizations == nil { init_normalizations() }
+    sync.once_do(&normalizations_once, init_normalizations)
     b:=strings.builder_make()
     for r in s { if mapped,ok:=normalizations[r]; ok { strings.write_string(&b,mapped) } else { strings.write_rune(&b,r) } }
     return strings.to_string(b)

@@ -8,3 +8,4 @@ CLAUDE.md
 _site.next/
 .build/
 *.bin
+/page-counts
