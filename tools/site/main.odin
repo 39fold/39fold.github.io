@@ -122,10 +122,11 @@ load_page :: proc(name: string) -> Post {
     body := strings.trim_space(strings.trim_prefix(strings.trim_space(d.body), lines[0]))
     content := markdown(body)
     if name == "about" { content = replace(content, "<!-- VAULT -->", vault_svg()) }
+    if name == "sourcegrove" { content = hubble_article(content) }
     return Post{title=title, url=fmt.aprintf("/%s.html", name), content=content}
 }
 
-STANDALONE_PAGES :: [?]string{"about", "aihub"}
+STANDALONE_PAGES :: [?]string{"about", "aihub", "sourcegrove"}
 
 home_content :: proc() -> string {
     home := #load("../../site/home.html", string)
