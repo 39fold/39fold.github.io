@@ -31,11 +31,12 @@ jobs:
       - name: Test, audit and build
         run: |
           odin test tools/site
+          odin test tools/page_counts
           mkdir -p .build
           odin build tools/site -out:.build/site -o:speed -vet
+          odin build tools/page_counts -out:page-counts -o:speed -vet
           .build/site audit
           .build/site build
-          python3 -B -m unittest discover -s tests -p test_page_counts.py
           cp site/robots.txt _site/
       - name: Pass the verified site to the protected deployment job
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
@@ -44,7 +45,7 @@ jobs:
           name: site-build
           path: |
             _site/
-            tools/page_counts.py
+            page-counts
           if-no-files-found: error
 
   publish:
@@ -68,7 +69,9 @@ jobs:
         timeout-minutes: 5
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 tools/page_counts.py
+        run: |
+          chmod +x page-counts
+          ./page-counts
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
