@@ -1,11 +1,11 @@
 # 39fold
 
-Notes on AI engineering, data, tools and ways of working.
+Selected software projects and engineering notes on running AI in-house.
 
 [Visit the site](https://39fold.github.io)
 
 Odin builds one self-contained `_site/index.html`. Open it directly or copy it
-to another machine. The stylesheet, illustrations and local PNGs are
+to another machine. The stylesheet, illustrations, favicon and local PNGs are
 embedded. The local file uses no JavaScript or network requests. Remote
 diagrams link to their original sources.
 
@@ -29,7 +29,7 @@ The existing `single` command writes the same file to `.build/single/index.html`
 
 ## Navigation and writing
 
-Use `/#about`, `/#aihub`, `/#topics` and `/#index`
+Use `/#work`, `/#about`, `/#aihub`, `/#topics` and `/#index`
 to share a view. An article such as Shape Up is at `/#note-shape-up`.
 Dated and topic indexes replace the search page. Browser Find searches the
 visible view. Browsers without CSS `:has()` show the whole document.
@@ -40,7 +40,7 @@ post. Keep writing internal Markdown links as `/posts/slug.html#heading` or
 `/about.html`. The generator rewrites them to document fragments.
 
 - `content/pages/` holds About and Resources.
-- `site/` holds the HTML templates, CSS and images.
+- `site/` holds the HTML templates, CSS, favicon and images.
 - `tools/site/` reads the content, generates the document and checks it.
 - `tools/ssg/` renders Markdown and margin notes.
 

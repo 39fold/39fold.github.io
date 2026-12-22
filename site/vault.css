@@ -1,0 +1,40 @@
+.vault { max-width: 32rem; margin: 1.25rem auto; }
+.vault-shell { display: block; width: 100%; stroke-width: 1.85; }
+.vault-key { fill: var(--sun); }
+.vault-left { transform: translateX(-64px); }
+.vault-right { transform: translateX(64px); }
+.vault figcaption {
+  display: flex; align-items: center; justify-content: center; gap: 1.5rem;
+  font-size: .875rem; line-height: 1.3;
+}
+.vault figcaption a { color: var(--soft); text-underline-offset: .2em; }
+.vault-play { display: none; }
+@media (max-width: 32rem) {
+  .vault-shell { stroke-width: 2.45; }
+}
+@supports selector(figure:has(input:checked)) {
+  @media (prefers-reduced-motion: no-preference) {
+    .vault-play { display: inline-flex; color: var(--accent); font-weight: 550; cursor: pointer; }
+    .vault-play span { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; }
+    .vault-play svg { width: 1em; }
+    .vault-play:hover span { text-decoration: underline; text-underline-offset: .2em; }
+    .vault-play input:focus-visible ~ span { outline: 2px solid; outline-offset: 2px; }
+    .vault-play input:checked + span, .vault-play input:not(:checked) ~ span:last-child { display: none; }
+    .vault:has(input:checked) .vault-left { animation: vault-left 4.8s both; }
+    .vault:has(input:checked) .vault-left .vault-rib:not(.vault-key) { animation: vault-add .38s var(--wait) both; }
+    .vault:has(input:checked) .vault-left ellipse { animation: vault-add .5s 2.1s both; }
+    .vault:has(input:checked) .vault-right { animation: vault-right 4.8s both; }
+  }
+}
+@keyframes vault-left {
+  0%, 10% { transform: translate(160px, 15px) scale(1.55); }
+  32%, 55% { transform: translateX(108px); }
+  73%, 82% { transform: translateX(-64px); }
+  100% { transform: none; }
+}
+@keyframes vault-right {
+  0%, 58% { opacity: 0; transform: translateX(105px); }
+  73%, 82% { opacity: 1; transform: translateX(64px); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes vault-add { from { opacity: 0; } to { opacity: 1; } }

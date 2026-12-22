@@ -113,7 +113,7 @@ verify :: proc(html: string, posts: []Post) {
         check(id != "" && !ids[id], concat("Empty or duplicate ID: ", id))
         ids[id] = true
     }
-    for id in ([]string{"index", "topics"}) { check(ids[id], concat("Missing view: ", id)) }
+    for id in ([]string{"home", "work", "index", "topics"}) { check(ids[id], concat("Missing view: ", id)) }
     for name in STANDALONE_PAGES { check(ids[name], concat("Missing page: ", name)) }
     for p in posts { check(ids[single_id(p.url)], concat("Missing article: ", p.url)) }
     for href in attributes(html, "href") {

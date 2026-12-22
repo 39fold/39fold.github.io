@@ -121,11 +121,26 @@ load_page :: proc(name: string) -> Post {
     title := d.title; if title == "" { title = lines[0][2:] }
     body := strings.trim_space(strings.trim_prefix(strings.trim_space(d.body), lines[0]))
     content := markdown(body)
+    if name == "about" { content = replace(content, "<!-- VAULT -->", vault_svg()) }
     return Post{title=title, url=fmt.aprintf("/%s.html", name), content=content}
 }
 
 STANDALONE_PAGES :: [?]string{"about", "aihub"}
 
+home_content :: proc() -> string {
+    home := #load("../../site/home.html", string)
+    // Repeat the front edge along the depth of each outer face.
+    INTERVALS :: 28
+    for face in ([]string{"bottom", "top"}) {
+        lines := strings.builder_make()
+        for i in 1..<INTERVALS {
+            t := f64(i) / INTERVALS
+            fmt.sbprintf(&lines, `<use href="#fold-%s" x="%.2f" y="%.2f"/>`, face, 169*t, -65*t)
+        }
+        home = replace(home, fmt.aprintf("<!-- LINES %s -->", face), strings.to_string(lines))
+    }
+    return home
+}
 main :: proc() {
     arena: virtual.Arena
     defer virtual.arena_destroy(&arena)
