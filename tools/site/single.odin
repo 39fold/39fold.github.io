@@ -153,9 +153,11 @@ build_single :: proc(output: string) {
 
     // Stage the verified document separately to avoid serving stale assets.
     stage := concat(output, ".next")
-    check(os.remove_all(stage) == nil, concat("cannot clear ", stage))
+    stage_err := os.remove_all(stage)
+    check(stage_err == nil || stage_err == .Not_Exist, concat("cannot clear ", stage))
     write(concat(stage, "/index.html"), html)
-    check(os.remove_all(output) == nil, concat("cannot clear ", output))
+    output_err := os.remove_all(output)
+    check(output_err == nil || output_err == .Not_Exist, concat("cannot clear ", output))
     check(os.rename(stage, output) == nil, concat("cannot publish ", output))
     fmt.printf("Built %s/index.html (%d notes, %d bytes).\n", output, len(posts), len(html))
 }
