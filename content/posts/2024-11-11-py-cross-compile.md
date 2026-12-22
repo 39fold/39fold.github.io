@@ -17,7 +17,7 @@ tags: [
 **TL;DR:** PyInstaller builds an application for the operating system on which
 it runs, so releases for Linux, macOS and Windows normally need corresponding
 build environments. A CI matrix can automate those native builds. I have since
-built [Bundlr](https://github.com/ai-mindset/bundlr), a tool leveraging Deno
+built [Bundlr](https://github.com/39fold/bundlr), a tool leveraging Deno
 that can cross-package supported Python PyPI and git applications for Windows,
 macOS and Linux.
 
@@ -38,7 +38,7 @@ to run the same build on hosted runners for each target.
 
 ## Cross-Packaging Python with Bundlr
 
-I have since built [Bundlr](https://github.com/ai-mindset/bundlr) to address
+I have since built [Bundlr](https://github.com/39fold/bundlr) to address
 this distribution problem without requiring a Python application to be
 rewritten. Given a pinned package from PyPI or an HTTPS Git source, Bundlr can
 produce relocatable applications for supported Windows, macOS and Linux targets.

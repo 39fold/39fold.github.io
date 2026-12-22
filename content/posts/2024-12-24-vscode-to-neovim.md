@@ -53,7 +53,7 @@ My requirements were specific:
 
 Through [Dialogue Engineering](/posts/dialogue-engineering.html), I crafted a
 complete IDE using a
-[single configuration file](https://github.com/ai-mindset/init.vim). Neovim's
+[single configuration file](https://github.com/39fold/init.vim). Neovim's
 mixed ecosystem of package managers and dual Vimscript/Lua support presents a
 learning curve, but the resulting environment is fast, stable, and precisely
 tailored to my needs. One minor drawback is the complexity of adding colour to

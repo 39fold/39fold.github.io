@@ -10,6 +10,7 @@ tags: [
   minimal,
   production,
   python,
+  sqlite,
   zero-config,
 ]
 ---

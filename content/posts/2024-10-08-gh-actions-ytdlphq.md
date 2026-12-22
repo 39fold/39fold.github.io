@@ -104,7 +104,7 @@ code or smaller writing.
 ## My Solution
 
 Given I have started leveraging Deno for my needs, I wrote a small tool called
-[yt-dlp-hq](https://github.com/ai-mindset/yt-dlp-hq). It's certainly basic, with
+[yt-dlp-hq](https://github.com/39fold/yt-dlp-hq). It's certainly basic, with
 lots of room for improvement. However it does exactly what I need and I'm
 relatively happy with the result, pending some improvements[^1].\
 Deno is great for cross-compilation. Also, GitHub Actions can be a good method
@@ -119,7 +119,7 @@ GitHub Actions don't behave the same way locally as they would online. Also, I
 like [podman](https://podman.io/) considerably better, since it's daemonless and
 not as resource-hungry among others.\
 Putting `act` aside, I focused on setting up a
-[pipeline](https://github.com/ai-mindset/yt-dlp-hq/blob/main/.github/workflows/ci.yml)
+[pipeline](https://github.com/39fold/yt-dlp-hq/blob/main/.github/workflows/ci.yml)
 that'd work well enough with every new PR opened against `main` aside from
 others.\
 The pipeline built and released `yt-dlp-hq`, but the Linux download did not run
@@ -140,7 +140,7 @@ each target platform. For example, if you're a Linux user on an Intel-based
 machine, here's how you can use my tool
 
 ```console
-$ curl -LO https://github.com/ai-mindset/yt-dlp-hq/releases/download/1.0.0/yt-dlp-hq-intel-linux.tar && tar -xf yt-dlp-hq-intel-linux.tar && cd release
+$ curl -LO https://github.com/39fold/yt-dlp-hq/releases/download/1.0.0/yt-dlp-hq-intel-linux.tar && tar -xf yt-dlp-hq-intel-linux.tar && cd release
 $ ./yt-dlp-hq-intel-linux https://www.youtube.com/watch?v=dQw4w9WgXcQ
 ```
 

@@ -32,8 +32,7 @@ deepen while drawing on DuckDB and Vega-Lite for data work, SQLite and HTTP for
 AI applications, and ONNX Runtime for model inference. The comparisons below
 remain part of the reasoning behind that decision.
 
-**Updated: November 2026. I have retained the Deno, Elixir and Go comparisons
-and added Odin as my chosen direction.**
+**Updated December 2026.**
 
 <!--more-->
 
@@ -49,13 +48,11 @@ I have explored the question seriously, from
 and
 [the broader return of compiled languages](/posts/compilation-going-back-full-circle.html).
 
-Project work allowed me to informally compare between toolchains. My earlier work on
-[`bundlr`](https://github.com/ai-mindset/bundlr) and
-[`synthesis`](https://github.com/The-Strategy-Unit/synthesis) used
-Deno and TypeScript. Synthesis was a local-first, single-user application, which
-made Deno a useful fit for that implementation. Its compiled distribution used
-a QuickJS backend. Its earlier Elixir implementation also gave me practical
-experience of the BEAM and showed me where that runtime earns its place.
+I tried these tools on projects of my own. An earlier version of
+[Bundlr](https://github.com/39fold/bundlr) used Deno and TypeScript.
+Packaging a Python application for someone else's machine taught me how much
+the choice of runtime matters after development ends. Working with Elixir
+also gave me practical experience of the BEAM.
 
 That work explains the earlier two-hammer approach. Deno offered convenient
 application development, while Elixir offered a coherent operational model for
@@ -71,7 +68,7 @@ and subprocess access. Those projects let me weigh the trade-offs in practice.
 Access to browser APIs, TypeScript and npm saved integration work, while
 JavaScript's semantics and npm's toolchain complexity remained costs to manage.
 
-**Go** still offers an refreshingly small language, fast builds and predictable
+**Go** still offers a refreshingly small language, fast builds and predictable
 operations. It is an excellent answer when straightforward native services are
 the target. In the earlier comparison, I placed it between TypeScript's browser
 ecosystem and the BEAM's process and supervision semantics. Looking more
@@ -82,7 +79,7 @@ safety. Its ownership model offers guarantees that matter when designing
 memory-safe native software. It also made me consider how much language
 machinery I wanted to manage while learning and delivering small tools.
 
-My [`task`](https://github.com/ai-mindset/task) project helped me in my comparison;
+My [`task`](https://github.com/39fold/task) project helped me in my comparison;
 it is a Rust command-line tool I use daily for managing tasks, in pure Markdown.
 
 **Elixir** is different because the language and the runtime encourage a
@@ -163,9 +160,9 @@ could complicate packaging.
 Much of my AI engineering involved moving data, calling model or embedding
 services, validating structured output, building review interfaces and running
 repeatable pipelines. TypeScript's web ecosystem and Deno's toolchain covered
-that application-shaped work well. The Synthesis implementation provided a
-concrete example: ingestion, local storage, search, provider boundaries and a
-browser UI all lived in one language, with deployment handled separately.
+that application-shaped work well. In a browser-based
+review tool, for example, I could use the same types for a proposed change
+and the interface where a reader decides whether to accept it.
 
 Python remains useful for specialist statistical methods, research
 implementations and GPU training. The workload and available libraries still
@@ -231,14 +228,7 @@ runner and native compilation make a persuasive combination for services and
 command-line tools. Its standard HTTP support and goroutines also reduce the
 amount of infrastructure needed for many networked applications.
 
-The [Go port of Synthesis](https://github.com/The-Strategy-Unit/synthesis/tree/feat/go-only-rewrite)
-on `feat/go-only-rewrite` gave me another implementation of the same local-first
-research application to examine. It brings together a Go executable, embedded
-browser assets, SQLite-backed search and HTTP model-provider integration. The
-branch is a concrete experiment with Go's approach to application boundaries,
-storage and distribution; it is separate from the Deno implementation.
-
-Another example is [Poke's Go CLI branch](https://github.com/ai-mindset/poke/tree/rewrite/go-cli).
+I tried Go on [Poke's Go CLI branch](https://github.com/39fold/poke/tree/rewrite/go-cli).
 Poke combines read-only GitHub issue synchronization with private notes and
 tasks stored in a local SQLite database. It gave me a smaller application in
 which to explore native CLI design, HTTP integration and persistent state.
@@ -325,9 +315,10 @@ validation remain application decisions.
 
 HTTP provides another useful boundary. A native client can call model or
 embedding services, validate their responses and store results for later
-review. Odin includes [libcurl bindings](https://pkg.odin-lang.org/vendor/curl/),
-which this blog already uses for GitHub API calls. That is a concrete example
-of native tooling communicating with a service over HTTP.
+review. An earlier version of this site used Odin’s
+[libcurl bindings](https://pkg.odin-lang.org/vendor/curl/) to call the GitHub
+API for a visitor counter. I removed that dependency when I switched to a
+single HTML file.
 
 SQLite and an HTTP client give me useful building blocks for AI applications.
 I still need to implement timeouts, rate limits, retries where appropriate,
@@ -363,11 +354,9 @@ of its development to use the same language.
 | Model inference             | Odin prepares inputs and consumes predictions        | ONNX Runtime C API and execution providers     |
 | Native tools                | Odin implements commands, checks and file processing | Operating-system and native-library interfaces |
 
-These are the integration paths I want to develop. I have recently started
-using Odin; this blog's generator, checks, preview server and counter
-synchronization are my working example so far. DuckDB, Vega-Lite, SQLite and
-ONNX Runtime complement the language in order to form an end-to-end toolchain for
-my computational needs.
+I use Odin to build this site. The generator turns Markdown into a single
+HTML file, embeds the images and checks that each internal link has a target.
+The DuckDB and ONNX Runtime integrations above are still directions to explore.
 
 ## Conclusion
 
