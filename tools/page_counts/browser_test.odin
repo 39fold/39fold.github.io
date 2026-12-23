@@ -99,7 +99,15 @@ Message :: struct {
 	},
 }
 
-Params :: map[string]any
+// The pinned Odin JSON encoder cannot marshal values of type any.
+Param :: union {
+	string,
+	bool,
+	int,
+	map[string]int,
+	[]map[string]string,
+}
+Params :: map[string]Param
 
 send :: proc(b: ^Browser, method: string, params: Params) -> bool {
 	b.sequence += 1
