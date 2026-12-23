@@ -124,7 +124,7 @@ send :: proc(b: ^Browser, method: string, params: Params) -> bool {
 	return posix.write(b.input, raw_data(wire), len(wire)) == len(wire)
 }
 
-receive :: proc(b: ^Browser) -> (Message, bool) {
+receive :: proc(b: ^Browser, deadline: time.Tick) -> (Message, bool) {
 	for {
 		if end := strings.index_byte(string(b.buffer[:]), 0); end >= 0 {
 			message: Message
@@ -141,21 +141,39 @@ receive :: proc(b: ^Browser) -> (Message, bool) {
 			fd     = b.output,
 			events = {.IN},
 		}
-		if posix.poll(&fd, 1, 5000) <= 0 {return {}, false}
+		remaining := time.tick_diff(time.tick_now(), deadline)
+		if remaining <= 0 {return {}, false}
+		wait_ms := i32((remaining + time.Millisecond - 1) / time.Millisecond)
+		ready := posix.poll(&fd, 1, wait_ms)
+		if ready < 0 && posix.errno() == .EINTR {continue}
+		if ready <= 0 {return {}, false}
 		buf: [8192]byte
 		n := posix.read(b.output, &buf[0], len(buf))
-		if n <= 0 {return {}, false}
+		if n < 0 && posix.errno() == .EINTR {continue}
+		if n <= 0 {
+			fmt.eprintln("Chrome DevTools pipe closed before the response")
+			return {}, false
+		}
 		append(&b.buffer, ..buf[:n])
 	}
 }
 
 // Intercept every HTTP request before it can reach a live release.
-call :: proc(b: ^Browser, method: string, params: Params = nil) -> (Message, bool) {
+call :: proc(
+	b: ^Browser,
+	method: string,
+	params: Params = nil,
+	timeout := 10 * time.Second,
+) -> (
+	Message,
+	bool,
+) {
 	if !send(b, method, params) {return {}, false}
 	id := b.sequence
 	start := time.tick_now()
-	for time.tick_since(start) < 10 * time.Second {
-		m, ok := receive(b)
+	deadline := time.tick_add(start, timeout)
+	for time.tick_since(start) < timeout {
+		m, ok := receive(b, deadline)
 		if !ok {break}
 		if m.id == id {return m, true}
 		if m.method == "Page.loadEventFired" {b.loaded = true}
@@ -179,7 +197,7 @@ call :: proc(b: ^Browser, method: string, params: Params = nil) -> (Message, boo
 			},
 		) {return {}, false}
 	}
-	fmt.eprintln("No response from Chrome for", method)
+	fmt.eprintln("No response from Chrome for", method, "after", time.tick_since(start))
 	return {}, false
 }
 
@@ -320,7 +338,8 @@ run_browser_test :: proc(t: ^testing.T) {
 		input  = input[1],
 		output = output[0],
 	}
-	if _, ready := call(&b, "Browser.getVersion"); !ready {
+	// A cold browser must initialise its profile before answering the first command.
+	if _, ready := call(&b, "Browser.getVersion", timeout = 30 * time.Second); !ready {
 		testing.expect(
 			t,
 			false,
