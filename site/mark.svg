@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" aria-hidden="true" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+  <style>
+    svg:root { color: #202524 }
+    @media (prefers-color-scheme: dark) { svg:root { color: #f2efe5 } }
+  </style>
+  <path d="M5 17Q1 18.5 5 24L18 30L32 24L23 20"/>
+  <path d="M4 17L12.7 13.1L20 16Q23 19.7 19.2 21Z" stroke="none" fill="#f1682f"/>
+  <path d="M4 10L17 4L30 9Q35 12 31 16L19 21Q22 17.5 17 15Z"/>
+  <path d="M5 17L19 21" stroke="#f1682f"/>
+</svg>

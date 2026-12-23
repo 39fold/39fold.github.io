@@ -1,0 +1,11 @@
+_site/
+
+# Local agent configuration
+.agents/
+.claude/
+.codex/
+CLAUDE.md
+_site.next/
+.build/
+*.bin
+/page-counts

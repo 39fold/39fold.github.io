@@ -1,0 +1,131 @@
+:root {
+  --paper: #faf8f2;
+  --ink: #202524;
+  --soft: #5f625d;
+  --rule: #d9d8ce;
+  --accent: #aa401b;
+  --sun: #ed602d;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #191c1b;
+    --ink: #f2efe5;
+    --soft: #babcb5;
+    --rule: #434643;
+    --accent: #ff936a;
+    --sun: #ff8150;
+    color-scheme: dark;
+  }
+}
+body {
+  margin: 0 auto;
+  padding: 0 5%;
+  max-width: 60rem;
+  color: var(--ink);
+  background: var(--paper);
+  font: 1rem/1.5 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+[id] { scroll-margin-top: 5.7rem }
+a { color: var(--accent); text-underline-offset: .2em }
+a:hover, summary:hover { text-decoration: underline; color: var(--accent) }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px }
+header { position: sticky; top: 0; z-index: 1; background: var(--paper); border-bottom: 1px solid var(--rule) }
+header nav, .brand, .years, footer { display: flex; align-items: center; gap: 1.6rem; flex-wrap: wrap }
+header nav { padding: .75rem 0; font-size: .94rem; font-weight: 550 }
+header a, .years a, .row { color: inherit; text-decoration: none; padding: .7rem 0 }
+.brand { margin-right: auto; font-size: 1.18rem; letter-spacing: -.04em; font-weight: 700; gap: .55rem }
+.brand svg { width: 1.65rem }
+h1, h2, h3 { line-height: 1.1; margin: 0 }
+.years { border-block: 1px solid var(--ink); gap: 1.4rem; padding: .3rem 0 }
+.years h2 { margin-right: auto; font-size: .9rem; text-transform: uppercase; letter-spacing: .1em }
+.years a, time, small { font: .9rem/1.5 ui-monospace, "Liberation Mono", monospace }
+#index h3 { margin: 2rem 0 .4rem; font: bold 1.7rem Georgia, serif; color: var(--accent) }
+.row { display: grid; grid-template-columns: 6rem 1fr auto; align-items: baseline; padding: 1rem 0; border-bottom: 1px solid var(--rule) }
+.row:hover { text-decoration: none }
+.row span { font-size: 1.12rem; font-weight: 520; letter-spacing: -.015em }
+.row small { padding-left: 1rem }
+.years a { text-decoration: underline; text-decoration-color: var(--soft) }
+time, small, .tags, footer { color: var(--soft) }
+/* The fragment selects a view, including headings and notes inside an article. */
+@supports selector(:has(*)) {
+  main > .view { display: none }
+  main > #home { display: block }
+  main:has(> .view:not(#home):target, > .view:not(#home) :target) > #home { display: none }
+  main > .view:target, main > .view:has(:target) { display: block }
+  body:has(#work:target, #sourcegrove:target, #sourcegrove :target) header a[href="#work"],
+  body:has(#index:target, #index :target) a[href="#index"],
+  body:has(#topics:target, #topics :target) a[href="#topics"],
+  body:has(#aihub:target, #aihub :target) a[href="#aihub"],
+  body:has(#about:target, #about :target) a[href="#about"] { text-decoration: underline }
+}
+article, #topics { max-width: 39rem; margin: 5rem auto; padding-top: 2rem; border-top: 2px solid; font-size: 1.125rem; line-height: 1.7 }
+article h2, #topics h2 { font: bold 2.3rem/1.15 Georgia, serif; margin: .75rem 0 1.5rem; letter-spacing: -.035em }
+article h3, article h4 { margin: 2em 0 .8em; line-height: 1.25 }
+article h3 { font-size: 1.4em }
+.tags, .back, details, footer { font-size: .94rem }
+details { border-bottom: 1px solid var(--rule) }
+summary { cursor: pointer; padding: .8rem 0 }
+li { margin-bottom: .4em }
+ul, ol { padding-left: 1.35em }
+img { display: block; max-width: 100%; height: auto; margin: 1rem auto }
+#sourcegrove { max-width: none }
+#sourcegrove > :is(h2, h3, p, details) { max-width: 39rem; margin-inline: auto }
+#sourcegrove figure { max-width: 46rem; margin: 1.5rem auto 2.5rem }
+#sourcegrove img { border-radius: .75rem; outline: 1px solid var(--rule); outline-offset: -1px }
+#sourcegrove figcaption { font-size: .94rem; line-height: 1.5; color: var(--soft) }
+#sourcegrove summary { color: var(--accent); font-weight: 600 }
+#sourcegrove details figure { margin: .5rem auto 1rem }
+.wiki-graph { position: relative; margin-bottom: 1rem }
+#sourcegrove .wiki-graph img { margin: 0; width: 100% }
+.wiki-graph a { position: absolute; width: 2rem; height: 2rem; transform: translate(-50%, -50%); border-radius: 50% }
+.wiki-graph a:is(:hover, :focus-visible) { z-index: 1; outline: 2px solid #bed5ac }
+.wiki-graph a:is(:hover, :focus-visible)::after { content: attr(aria-label); position: absolute; left: 50%; bottom: 100%; transform: translateX(-30%); width: max-content; padding: .2rem .55rem; background: #edf0e8; color: #18211b; border-radius: .35rem; font-size: .88rem }
+.notebook { max-width: 39rem; margin: 1.5rem auto 2.5rem; border-top: 1px solid var(--rule) }
+.notebook details ul { columns: 2; padding: 0; list-style: none }
+.notebook details li { break-inside: avoid }
+.wiki-page { padding: 1.2rem; border: 1px solid var(--rule); border-radius: .7rem; margin-top: 1rem; font-size: 1rem; line-height: 1.55 }
+.wiki-page h4 { margin: 0; font: bold 1.5rem/1.2 Georgia, serif }
+.wiki-page h5 { margin: 1.5rem 0 .6rem; font-size: .85rem; text-transform: uppercase; letter-spacing: .08em }
+.wiki-page > a { font-size: .9rem }
+.wiki-page ul { padding: 0; list-style: none }
+.wiki-page li { border-top: 1px solid var(--rule); padding-top: .75rem }
+.wiki-page li a { font-weight: 600 }
+.wiki-page li p { color: var(--soft); margin: .35rem 0 1rem }
+@supports selector(:has(*)) {
+  .wiki-page { display: none }
+  .wiki-page:target, .notebook:not(:has(.wiki-page:target)) .wiki-page[id$=":the-test-rig"] { display: block }
+}
+pre, table { display: block; overflow: auto; font-size: .9em; border-collapse: collapse }
+th, td, pre { padding: .6em; border: 1px solid var(--rule) }
+blockquote, .sidenote-entry { display: block; margin: 1rem 0; padding-left: 1rem; border-left: 2px solid var(--accent); color: var(--soft) }
+.sidenote { font-size: .9rem }
+@supports selector(:has(*)) {
+  .sidenote-entry:not(:target):not(:has(:target)) { display: none }
+}
+.sidenote-li, .sidenote-p + .sidenote-p { display: block }
+.sidenote-number:target { outline: 1px solid var(--accent) }
+.sr-only { position: absolute; clip: rect(0,0,0,0); width: 1px; height: 1px; overflow: hidden }
+footer { padding: 2rem 0; border-top: 1px solid var(--rule); gap: .5em }
+.colophon { flex-basis: 100%; border: 0 }
+.colophon p { margin: 0 }
+@media (max-width: 44rem) {
+  header nav, .years { gap: 0 .9rem; font-size: .86rem }
+  article { font-size: 1rem }
+  .row { grid-template-columns: 4.6rem 1fr }
+  .row span { font-size: 1rem }
+  .row small { display: none }
+  article h2 { font-size: 1.9rem }
+}
+@media (max-width: 34rem) {
+  header { position: static }
+  header nav { padding: 0; justify-content: space-between }
+  .brand { width: 100%; padding-bottom: 0 }
+  [id] { scroll-margin-top: 1rem }
+  main > .view { scroll-margin-top: 12rem }
+}
+
+@media (max-width: 22rem) {
+  header nav { gap: 0 .5rem; font-size: .8rem }
+}

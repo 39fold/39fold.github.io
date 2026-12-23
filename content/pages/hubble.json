@@ -1,0 +1,294 @@
+{
+  "pages": [
+    {
+      "title": "A deliberate error",
+      "dot": [77.64, 42.75],
+      "source": "STScI · WFPC2 handbook, PDF p. 50",
+      "url": "https://www.stsci.edu/files/live/sites/www/files/home/hst/documentation/_documents/wfpc2/wfpc2_ihb_cycle3.pdf#page=50",
+      "text": "Handbook section 5.3. The WFPC2 designers reshaped the camera's relay mirrors to counter the primary mirror's spherical aberration. They called the change \"a compensating 'error' in conic constant\"."
+    },
+    {
+      "title": "A missing record",
+      "dot": [54.47, 92.47],
+      "source": "NASA · Investigation report, PDF p. 42",
+      "url": "https://ntrs.nasa.gov/api/citations/19910003124/downloads/19910003124.pdf#page=42",
+      "text": "Chapter 7, introduction. The board was confident about the spacing error in the reflective null corrector during primary mirror fabrication. Missing records left the exact sequence of events that caused it uncertain."
+    },
+    {
+      "title": "Alignment",
+      "dot": [58, 51.01],
+      "source": "STScI · WFPC2 handbook, PDF p. 50",
+      "url": "https://www.stsci.edu/files/live/sites/www/files/home/hst/documentation/_documents/wfpc2/wfpc2_ihb_cycle3.pdf#page=50",
+      "text": "Handbook section 5.3. The image of the telescope's primary mirror had to be centred on each corrective mirror at the correct magnification. Correcting spherical aberration made optical alignment more demanding for WFPC2."
+    },
+    {
+      "title": "Back to Earth",
+      "dot": [32.14, 21.34],
+      "source": "NASA · Historical milestones",
+      "url": "https://science.nasa.gov/missions/hubble/historical-milestones-of-the-hubble-project/",
+      "text": "2009 milestones. The fourth servicing mission replaced WFPC2 with Wide Field Camera 3 and removed COSTAR to install the Cosmic Origins Spectrograph. Both of the optical fixes installed in 1993 left the telescope on the same mission."
+    },
+    {
+      "title": "First light",
+      "dot": [82.4, 35.22],
+      "source": "NASA · First light",
+      "url": "https://science.nasa.gov/mission/hubble/overview/hubbles-first-light-/",
+      "text": "May 1990. NASA compared a view from the original Wide Field and Planetary Camera with the same star field from Las Campanas in Chile. Despite the flaw in the primary mirror, the Hubble view showed more detail. The caption says it \"offers more clarity than what was generally possible with ground-based observations\"."
+    },
+    {
+      "title": "Five pairs",
+      "dot": [20.24, 42.51],
+      "source": "NASA · Servicing Mission 1",
+      "url": "https://science.nasa.gov/mission/hubble/observatory/missions-to-hubble/servicing-mission-1/",
+      "text": "Servicing Mission 1. COSTAR deployed five pairs of corrective mirrors to direct light to the Faint Object Camera, the Faint Object Spectrograph and the Goddard High Resolution Spectrograph."
+    },
+    {
+      "title": "Four channels",
+      "dot": [78.4, 60.54],
+      "source": "STScI · WFPC2 handbook, PDF p. 9",
+      "url": "https://www.stsci.edu/files/live/sites/www/files/home/hst/documentation/_documents/wfpc2/wfpc2_ihb_cycle3.pdf#page=9",
+      "text": "Handbook section 1.4.1. A pyramid mirror divided the WFPC2 field between three wide field cameras and one planetary camera. Each of the four channels had its own relay optics and detector."
+    },
+    {
+      "title": "Fourth spacewalk",
+      "dot": [43.67, 35.81],
+      "source": "NASA · Servicing timeline",
+      "url": "https://science.nasa.gov/mission/hubble/overview/hubble-timeline/hubble-servicing-missions-timeline-full-text/",
+      "text": "7 December 1993. Kathy Thornton and Tom Akers began the fourth spacewalk to install COSTAR. The timeline describes corrective optics intended for three science instruments."
+    },
+    {
+      "title": "Galaxy after",
+      "dot": [71.4, 44.37],
+      "source": "NASA · M100 caption",
+      "url": "https://science.nasa.gov/asset/hubble/pictures-of-galaxy-m100-with-hubbles-old-and-new-optics/",
+      "text": "M100, right image. On 31 December 1993, the new Wide Field and Planetary Camera 2 used its high resolution channel. The caption credits \"the corrective optics incorporated within the WFPC-2\" for compensating for the flaw in the primary mirror."
+    },
+    {
+      "title": "Galaxy before",
+      "dot": [85.1, 19.92],
+      "source": "NASA · M100 caption",
+      "url": "https://science.nasa.gov/asset/hubble/pictures-of-galaxy-m100-with-hubbles-old-and-new-optics/",
+      "text": "M100, left image. On 27 November 1993, the original camera photographed the galaxy's core in wide field mode. NASA describes both images as free of the computer reconstruction techniques used for some early Hubble photographs."
+    },
+    {
+      "title": "Last original instrument",
+      "dot": [22.46, 27.5],
+      "source": "NASA · Servicing Mission 1",
+      "url": "https://science.nasa.gov/mission/hubble/observatory/missions-to-hubble/servicing-mission-1/",
+      "text": "Servicing Mission 1 retrospective. New instruments included their own corrective optics. COSTAR became unnecessary when the Advanced Camera for Surveys replaced the Faint Object Camera, the last original science instrument, during Servicing Mission 3B."
+    },
+    {
+      "title": "Mirror edge",
+      "dot": [63.12, 64.31],
+      "source": "NASA · Servicing Mission 1",
+      "url": "https://science.nasa.gov/mission/hubble/observatory/missions-to-hubble/servicing-mission-1/",
+      "text": "Servicing Mission 1. NASA gives a depth of \"2.2 microns\" for the flattening at the outer edge of the primary mirror. Light from different parts of the mirror came to different focal points, producing spherical aberration."
+    },
+    {
+      "title": "Shared blur",
+      "dot": [81.73, 50.05],
+      "source": "NASA · Investigation report, PDF p. 4",
+      "url": "https://ntrs.nasa.gov/api/citations/19910003124/downloads/19910003124.pdf#page=4",
+      "text": "Investigation summary. The Wide Field and Planetary Camera and the Faint Object Camera both showed spherical aberration. That pointed investigators to the optics the cameras shared. At first, the evidence allowed for a flaw in the primary mirror, the secondary mirror or both."
+    },
+    {
+      "title": "Split focus",
+      "dot": [71.5, 56.44],
+      "source": "NASA · The mirror flaw",
+      "url": "https://science.nasa.gov/mission/hubble/observatory/design/optics/hubbles-mirror-flaw/",
+      "text": "Light reflected at the outer edge of the primary mirror and light from other parts came to different focal points. The resulting blur is called spherical aberration. Both the Wide Field and Planetary Camera and the Faint Object Camera saw it."
+    },
+    {
+      "title": "Star after",
+      "dot": [72.29, 29.98],
+      "source": "NASA · Star caption",
+      "url": "https://science.nasa.gov/asset/hubble/comparative-view-of-a-star-before-and-after-the-installation-of-the-corrective-optics-space-telescope-axial-replacement-costar/",
+      "text": "Faint Object Camera, right image. The same camera recorded the star after COSTAR was aligned. Most of the starlight fell within a circle 0.1 arcsecond across. NASA says, \"The COSTAR mirrors remove the effect of spherical aberration\" in the primary mirror."
+    },
+    {
+      "title": "Star before",
+      "dot": [28.08, 50.74],
+      "source": "NASA · Star caption",
+      "url": "https://science.nasa.gov/asset/hubble/comparative-view-of-a-star-before-and-after-the-installation-of-the-corrective-optics-space-telescope-axial-replacement-costar/",
+      "text": "Faint Object Camera, left image. In the exposure before the servicing mission, scattered starlight formed a halo about one arcsecond across. Only a small fraction of the light reached the bright central spot."
+    },
+    {
+      "title": "Stray reflection",
+      "dot": [43.66, 67.09],
+      "source": "NASA · Investigation report, PDF p. 48",
+      "url": "https://ntrs.nasa.gov/api/citations/19910003124/downloads/19910003124.pdf#page=48",
+      "text": "Chapter 7, field cap. A reflection from the cap around the measuring rod could have been mistaken for the rod end. A 1990 test reproduced the opportunity for that mistake. This is a possible explanation for the 1.3 mm displacement, not a record of the original alignment."
+    },
+    {
+      "title": "The test rig",
+      "dot": [43.27, 83.25],
+      "source": "NASA · Investigation report, PDF p. 5",
+      "url": "https://ntrs.nasa.gov/api/citations/19910003124/downloads/19910003124.pdf#page=5",
+      "text": "Investigation summary. The reflective null corrector guided polishing and the final precision test of the primary mirror. Investigators measured a lens spacing error of 1.3 mm in the preserved instrument. Their calculations reproduced the observed image blur."
+    },
+    {
+      "title": "Third spacewalk",
+      "dot": [79.01, 7.52],
+      "source": "NASA · Servicing timeline",
+      "url": "https://science.nasa.gov/mission/hubble/overview/hubble-timeline/hubble-servicing-missions-timeline-full-text/",
+      "text": "6 December 1993. Story Musgrave and Jeff Hoffman set out to replace Hubble's main camera. NASA describes a new camera that \"included corrective mirrors\" to sharpen the images."
+    },
+    {
+      "title": "Two measurements",
+      "dot": [31.52, 89],
+      "source": "STScI · WFPC2 handbook, PDF p. 50",
+      "url": "https://www.stsci.edu/files/live/sites/www/files/home/hst/documentation/_documents/wfpc2/wfpc2_ihb_cycle3.pdf#page=50",
+      "text": "Handbook section 5.3. Engineers characterised the primary mirror using both star images taken in orbit and examinations of the equipment used to shape the mirror. The design of the corrective optics depended on measuring that error accurately."
+    },
+    {
+      "title": "Two remedies",
+      "dot": [29.96, 35.66],
+      "source": "NASA · The mirror flaw",
+      "url": "https://science.nasa.gov/mission/hubble/observatory/design/optics/hubbles-mirror-flaw/",
+      "text": "WFPC2 had corrective optics inside the camera itself. COSTAR served the Faint Object Camera and two spectrographs. Astronauts installed both instruments during the first servicing mission."
+    },
+    {
+      "title": "Two swaps",
+      "dot": [57.22, 37.08],
+      "source": "NASA · Historical milestones",
+      "url": "https://science.nasa.gov/missions/hubble/historical-milestones-of-the-hubble-project/",
+      "text": "1993 milestones. In two separate changes to Hubble's instruments, \"WFPC2 replaced WFPC\" and the COSTAR corrective optics package replaced the High Speed Photometer."
+    },
+    {
+      "title": "Two warnings",
+      "dot": [65.06, 84.4],
+      "source": "NASA · Investigation report, PDF p. 5",
+      "url": "https://ntrs.nasa.gov/api/citations/19910003124/downloads/19910003124.pdf#page=5",
+      "text": "Investigation summary. An inverse null corrector mimicked a perfect primary mirror and exposed an error in the test rig. A separate refractive test indicated an error in the mirror. The board wrote, \"Both indicators of error were discounted at the time as being themselves flawed.\""
+    },
+    {
+      "title": "Wrong curve",
+      "dot": [54.18, 77.35],
+      "source": "NASA · The mirror flaw",
+      "url": "https://science.nasa.gov/mission/hubble/observatory/design/optics/hubbles-mirror-flaw/",
+      "text": "Engineers found the null corrector in its original configuration. NASA says, \"The spacing was off by 1.3 millimeters\". A lens in the test rig was misplaced. The primary mirror was polished too flat near its edge."
+    }
+  ],
+  "leads": [
+    {
+      "a": "Galaxy after",
+      "b": "Star after",
+      "note": "Same primary mirror, different fixes. WFPC2 corrected the galaxy image inside the camera. COSTAR corrected the light reaching the Faint Object Camera for the star image."
+    },
+    {
+      "a": "Mirror edge",
+      "b": "Split focus",
+      "note": "The small error at the rim changed where the reflected light came to focus. This explains why adjusting focus alone could not sharpen the whole image."
+    },
+    {
+      "a": "Mirror edge",
+      "b": "Wrong curve",
+      "note": "The 1.3 mm spacing error belonged to the test rig. The 2.2 micrometres describe the outer edge of the primary mirror. They measure different things."
+    },
+    {
+      "a": "Four channels",
+      "b": "Galaxy after",
+      "note": "M100 used the high resolution channel. The handbook explains why one instrument name covers several cameras. Check the channel as well as the camera before comparing image detail."
+    },
+    {
+      "a": "Alignment",
+      "b": "Mirror edge",
+      "note": "To cancel the optical error at the edge, the camera had to line up its correction with the image of the primary mirror."
+    },
+    {
+      "a": "Wrong curve",
+      "b": "The test rig",
+      "note": "The instrument used to check the final shape also guided polishing. A second reading with the same equipment could repeat the same mistake."
+    },
+    {
+      "a": "Wrong curve",
+      "b": "A missing record",
+      "note": "The spacing was measurable years later. That does not tell us exactly how the lens came to be in the wrong place."
+    },
+    {
+      "a": "Wrong curve",
+      "b": "Two warnings",
+      "note": "The board records two warning signs before launch. The later inspection of the preserved test rig explains why those results deserved another look."
+    },
+    {
+      "a": "Fourth spacewalk",
+      "b": "Two remedies",
+      "note": "The timeline says three instruments. The optics account identifies them and puts WFPC2 on a separate path."
+    },
+    {
+      "a": "Fourth spacewalk",
+      "b": "Two swaps",
+      "note": "The camera swap and the COSTAR installation were separate jobs. COSTAR occupied the photometer's place."
+    },
+    {
+      "a": "The test rig",
+      "b": "Two measurements",
+      "note": "The preserved test apparatus became evidence for the repair. The camera designers could compare its measurements with star images from orbit."
+    },
+    {
+      "a": "Two remedies",
+      "b": "Five pairs",
+      "note": "Five pairs of mirrors served three instruments. The number of mirror pairs is not an instrument count."
+    },
+    {
+      "a": "Two remedies",
+      "b": "Back to Earth",
+      "note": "Removing COSTAR and WFPC2 did not undo the repair. Check which replacement instruments carried their own correction."
+    },
+    {
+      "a": "Galaxy before",
+      "b": "First light",
+      "note": "Both early images used the original camera. The comparison changed from a ground telescope to a replacement camera. A sharper view than the ground image could still fall short of the design."
+    },
+    {
+      "a": "Galaxy before",
+      "b": "Third spacewalk",
+      "note": "The November image belongs on the old side of the comparison. The camera change came between the two M100 exposures."
+    },
+    {
+      "a": "Two swaps",
+      "b": "Galaxy after",
+      "note": "Both fixes went up on the same mission. The decisive clue for M100 is the camera named in the caption, not the date of the repair."
+    },
+    {
+      "a": "First light",
+      "b": "Shared blur",
+      "note": "Being better than a ground telescope was compatible with a serious flaw. Two cameras showing the same distortion was a better clue to its origin."
+    },
+    {
+      "a": "Stray reflection",
+      "b": "Wrong curve",
+      "note": "A reflection from the cap is a plausible reconstruction. I would keep the measured displacement separate from that explanation."
+    },
+    {
+      "a": "A deliberate error",
+      "b": "Split focus",
+      "note": "The camera designers deliberately gave the relay mirrors a compensating shape. That let them correct the blur without reshaping the primary mirror."
+    },
+    {
+      "a": "A deliberate error",
+      "b": "Star after",
+      "note": "The same spherical aberration called for two designs. The handbook describes optics inside WFPC2. The star caption shows COSTAR at work on a different camera."
+    },
+    {
+      "a": "Back to Earth",
+      "b": "Last original instrument",
+      "note": "COSTAR stopped being needed when the last original science instrument left. Its physical removal came later, in 2009."
+    },
+    {
+      "a": "Star before",
+      "b": "Five pairs",
+      "note": "The Faint Object Camera was one of the three instruments served by COSTAR. Its pre-repair halo gives us a baseline for checking the effect of the new mirrors."
+    },
+    {
+      "a": "Star before",
+      "b": "Two remedies",
+      "note": "Follow the light to the detector. The Faint Object Camera stayed on board and received a correction upstream of its own optics."
+    },
+    {
+      "a": "Split focus",
+      "b": "Shared blur",
+      "note": "The two cameras shared the symptom. The different focal points explain the blur, but the images alone could not identify which telescope mirror was responsible."
+    }
+  ]
+}
