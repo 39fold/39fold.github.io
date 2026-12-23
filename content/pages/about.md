@@ -28,17 +28,14 @@ move it to another machine and get it running again after a failure.
 The name comes from a remarkable piece of natural engineering.
 
 Each half of the [human vault particle](https://pmc.ncbi.nlm.nih.gov/articles/PMC7618893/)
-is built from 39 copies of the same protein. Together, they form an intricate
-structure with an extraordinary economy of design.
+is built from 39 copies of the same protein.
 
 <figure class="vault">
   <!-- VAULT -->
 </figure>
 
-That economy of design is what I aspire to in software.
+I aspire to that same economy of design in software.
 
+[Selected work](/#work) ·
 [Engineering notes](/notes.html) ·
-[Sourcegrove](/sourcegrove.html) ·
-[Distil](https://github.com/39fold/distil) ·
-[Poke](https://github.com/39fold/poke) ·
-[Bundlr](https://github.com/39fold/bundlr)
+[More projects on GitHub](https://github.com/39fold)
