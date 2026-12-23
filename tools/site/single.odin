@@ -159,7 +159,11 @@ single_page :: proc(posts: []Post) -> string {
 	template = replace(template, "<!-- HOME_STYLE -->", #load("../../site/home.css", string))
 	home := Post {
 		url     = "/index.html",
-		content = home_content(),
+		content = replace(
+			home_content(),
+			"<!-- COLOPHON -->",
+			#load("../../site/colophon.html", string),
+		),
 	}
 	strings.write_string(&b, replace(template, "<!-- HOME -->", single_content(home)))
 	strings.write_string(&b, single_index(posts))
@@ -209,12 +213,6 @@ single_page :: proc(posts: []Post) -> string {
 	strings.write_string(
 		&b,
 		`</main><footer><a href="#top">↑ Top</a> · Generated with Odin · <a href="https://github.com/39fold/39fold.github.io">Source</a> · <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>`,
-	)
-	strings.write_string(
-		&b,
-		single_content(
-			Post{url = "/index.html", content = #load("../../site/colophon.html", string)},
-		),
 	)
 	strings.write_string(&b, "</footer></body></html>")
 	return strings.to_string(b)

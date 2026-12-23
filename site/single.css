@@ -112,8 +112,8 @@ blockquote, .sidenote-entry { display: block; margin: 1rem 0; padding-left: 1rem
 .sidenote-number:target { outline: 1px solid var(--accent) }
 .sr-only { position: absolute; clip: rect(0,0,0,0); width: 1px; height: 1px; overflow: hidden }
 footer { padding: 2rem 0; border-top: 1px solid var(--rule); gap: .5em }
-.colophon { flex-basis: 100%; border: 0 }
-.colophon p { margin: 0 }
+.colophon { border: 0; color: var(--soft) }
+.colophon p { margin: 0 0 1rem }
 @media (max-width: 44rem) {
   header nav, .years { gap: 0 .9rem; font-size: .86rem }
   article { font-size: 1rem }
