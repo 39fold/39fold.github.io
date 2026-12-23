@@ -1,11 +1,37 @@
-_site/
+# Ignore everything unless a rule below allows it.
+*
+!/.gitignore
+!/LICENSE
+!/README.md
 
-# Local agent configuration
-.agents/
-.claude/
-.codex/
+!/.github/
+!/.github/workflows/
+!/.github/workflows/*.yml
+
+!/content/
+!/content/pages/
+!/content/pages/*.md
+!/content/pages/hubble.json
+!/content/posts/
+!/content/posts/*.md
+
+!/site/
+!/site/*.html
+!/site/*.css
+!/site/*.svg
+!/site/robots.txt
+!/site/images/
+!/site/images/*.png
+
+!/tools/
+!/tools/html/
+!/tools/page_counts/
+!/tools/site/
+!/tools/ssg/
+!/tools/*/*.odin
+!/tools/site/nfkd.tsv
+!/tools/site/UNICODE-NOTICE.txt
+
+# Keep local instructions out of content directories too.
+AGENTS.md
 CLAUDE.md
-_site.next/
-.build/
-*.bin
-/page-counts
