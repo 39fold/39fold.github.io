@@ -1,49 +1,64 @@
 # 39fold
 
-[Software projects and engineering notes on running AI in-house](https://39fold.github.io/).
+[39fold](https://39fold.github.io/) is a portfolio of lightweight software and
+engineering notes on running AI in-house. An [Odin generator](tools/site/)
+builds the entire site into one HTML file with embedded styles and images.
+Reading and navigation work offline without JavaScript. An optional theme
+selector remembers Light or Dark locally. System clears the override.
 
 ## Build and check
 
-Run from the repository root with Odin `dev-2026-11`, the version pinned in CI.
+Run from the repository root with [Odin](https://odin-lang.org/docs/)
+`dev-2026-11`, the release pinned in CI.
 
 ```sh
 odin test tools/site
 odin test tools/page_counts
 odin run tools/site -- audit
 odin run tools/site -- build
+odin run tools/site -- verify
 ```
 
-Open `_site/index.html` directly. It embeds the styles and local images and
-works offline without JavaScript. The build checks IDs, fragment links and
-images before replacing `_site/`. Run `odin run tools/site -- verify` to recheck
-an existing build.
+Open `_site/index.html` directly. The build checks IDs, links and images
+before replacing `_site/`. The last command rechecks the generated file.
 
-## Write and link
+## Edit the site
 
-- Add posts to `content/posts/YYYY-MM-DD-slug.md`. Set `layout: post`, title,
-  matching date and tags in the front matter. Use `draft: true` to hide a post.
-- Edit standalone pages in `content/pages/` and templates, styles and images in
-  `site/`. The [Odin parser](tools/ssg/) accepts raw HTML. Use trusted content.
-- Write internal links as `/posts/slug.html#heading` or `/about.html`. The
-  [generator](tools/site/) rewrites them to fragments. Share the resulting URLs,
-  such as `/#note-shape-up` and `/#about`. Old HTML paths return 404.
+| Change | Source |
+| --- | --- |
+| Selected work and featured notes | [site/home.html](site/home.html) |
+| Navigation, theme and styles | [site/single.html](site/single.html), [single.css](site/single.css), [home.css](site/home.css) |
+| Standalone pages | [content/pages/](content/pages/) and `STANDALONE_PAGES` in [main.odin](tools/site/main.odin) |
+| Sourcegrove’s Hubble notes, connections and graph positions | [hubble.json](content/pages/hubble.json) |
 
-## Deployment and page counts
+Add posts under `content/posts/YYYY-MM-DD-slug.md`. Include `layout: post`,
+a title, the matching date and a list of tags in the front matter. Use
+`draft: true` to hide a post. The [Markdown parser](tools/ssg/) accepts raw
+HTML, so use trusted content. Check [the allowlist](.gitignore) for new files.
 
-[GitHub Actions](.github/workflows/pages.yml) checks pull requests and publishes
-`main` to GitHub Pages with `robots.txt`. Only the published copy uses CSS to
-request `site.gif` and a separate image for the selected view. A direct article
-visit counts towards both. Deployment continues if the
-[counter](tools/page_counts/) fails.
+Write internal links as `/posts/slug.html#heading` or `/about.html`. The build
+converts them to fragments. Share links such as [Shape Up](https://39fold.github.io/#note-shape-up).
+Keep slugs stable to preserve links and article counts.
 
-See **Deploy site** for lifetime totals at deployment or `download_count` in the
-[release data](https://api.github.com/repos/39fold/39fold.github.io/releases/tags/page-counts-v1)
-for current totals. Keep the release assets intact. Replacing an image resets
-its count.
+## Deployment and visit estimates
 
-Counts measure requests. Caches and blockers can hide visits, while reloads,
-bots and downloads can inflate them. GitHub receives normal request metadata.
-The site sets no cookies or visitor IDs.
+[GitHub Actions](.github/workflows/pages.yml) checks pull requests and
+publishes `main` to GitHub Pages. The homepage colophon shows estimated
+visits at deployment. The **Deploy site** summary ranks article opens.
+
+Only the published copy requests counter images. A direct article link can
+request both `site.gif` and `note-<slug>.gif`. Headings share the article
+counter. Requests include repeat visits and bots, while caches and blockers
+can hide visits. The [counter](tools/page_counts/) assigns no visitor IDs.
+
+Keep the [page-counts-v1 release](https://github.com/39fold/39fold.github.io/releases/tag/page-counts-v1)
+and its assets intact. Deployment uploads only missing images and falls back
+to the verified offline file if counting fails.
+
+After building on Linux, run `odin test tools/page_counts -define:TEST_CHROME=true`
+to check both versions with HTTP requests intercepted locally. Set `CHROME`
+to a browser executable, put Chrome or Chromium on `PATH`, or unpack Headless
+Shell at `.tools/chrome-headless-shell-linux64/chrome-headless-shell`.
 
 ## Credits and licence
 
