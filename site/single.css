@@ -7,17 +7,6 @@
   --sun: #ed602d;
   color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #191c1b;
-    --ink: #f2efe5;
-    --soft: #babcb5;
-    --rule: #434643;
-    --accent: #ff936a;
-    --sun: #ff8150;
-    color-scheme: dark;
-  }
-}
 body {
   margin: 0 auto;
   padding: 0 5%;
@@ -37,6 +26,21 @@ header nav { padding: .75rem 0; font-size: .94rem; font-weight: 550 }
 header a, .years a, .row { color: inherit; text-decoration: none; padding: .7rem 0 }
 .brand { margin-right: auto; font-size: 1.18rem; letter-spacing: -.04em; font-weight: 700; gap: .55rem }
 .brand svg { width: 1.65rem }
+.theme {
+  position: relative;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-inline: -.65rem;
+  border-radius: 50%;
+}
+.theme:hover { color: var(--accent) }
+.theme select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 1rem }
+.theme svg { display: block; width: 1.3rem; margin: .725rem auto; pointer-events: none; border-radius: 50% }
+.theme select:focus-visible + svg { outline: 2px solid var(--accent); outline-offset: .35rem }
+.theme svg > * { display: none }
+.theme[data-theme="system"] .system,
+.theme[data-theme="light"] .light,
+.theme[data-theme="dark"] .dark { display: inline }
 h1, h2, h3 { line-height: 1.1; margin: 0 }
 .years { border-block: 1px solid var(--ink); gap: 1.4rem; padding: .3rem 0 }
 .years h2 { margin-right: auto; font-size: .9rem; text-transform: uppercase; letter-spacing: .1em }
@@ -120,8 +124,9 @@ footer { padding: 2rem 0; border-top: 1px solid var(--rule); gap: .5em }
 }
 @media (max-width: 34rem) {
   header { position: static }
-  header nav { padding: 0; justify-content: space-between }
+  header nav { position: relative; padding: 0; justify-content: space-between }
   .brand { width: 100%; padding-bottom: 0 }
+  .theme { position: absolute; right: 0; top: .2rem }
   [id] { scroll-margin-top: 1rem }
   main > .view { scroll-margin-top: 12rem }
 }
