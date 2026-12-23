@@ -71,24 +71,24 @@ Browser :: struct {
 	sequence:      int,
 	buffer:        [dynamic]byte,
 	requests:      [dynamic]string,
-	loaded:        bool,
 }
 
 // Only decode the DevTools fields used by this test.
 Message :: struct {
-	id:     int,
-	method: string,
-	error:  struct {
+	id:        int,
+	method:    string,
+	sessionId: string,
+	error:     struct {
 		message: string,
 	},
-	result: struct {
+	result:    struct {
 		targetId, sessionId, errorText: string,
 		nodeId:                         int,
 		root:                           struct {
 			nodeId: int,
 		},
 	},
-	params: struct {
+	params:    struct {
 		requestId: string,
 		request:   struct {
 			url:     string,
@@ -99,7 +99,15 @@ Message :: struct {
 	},
 }
 
-Params :: map[string]any
+// The pinned Odin JSON encoder cannot marshal values of type any.
+Param :: union {
+	string,
+	bool,
+	int,
+	map[string]int,
+	[]map[string]string,
+}
+Params :: map[string]Param
 
 send :: proc(b: ^Browser, method: string, params: Params) -> bool {
 	b.sequence += 1
@@ -116,7 +124,7 @@ send :: proc(b: ^Browser, method: string, params: Params) -> bool {
 	return posix.write(b.input, raw_data(wire), len(wire)) == len(wire)
 }
 
-receive :: proc(b: ^Browser) -> (Message, bool) {
+receive :: proc(b: ^Browser, deadline: time.Tick) -> (Message, bool) {
 	for {
 		if end := strings.index_byte(string(b.buffer[:]), 0); end >= 0 {
 			message: Message
@@ -133,24 +141,51 @@ receive :: proc(b: ^Browser) -> (Message, bool) {
 			fd     = b.output,
 			events = {.IN},
 		}
-		if posix.poll(&fd, 1, 5000) <= 0 {return {}, false}
+		remaining := time.tick_diff(time.tick_now(), deadline)
+		if remaining <= 0 {return {}, false}
+		wait_ms := i32((remaining + time.Millisecond - 1) / time.Millisecond)
+		ready := posix.poll(&fd, 1, wait_ms)
+		if ready < 0 && posix.errno() == .EINTR {continue}
+		if ready <= 0 {return {}, false}
 		buf: [8192]byte
 		n := posix.read(b.output, &buf[0], len(buf))
-		if n <= 0 {return {}, false}
+		if n < 0 && posix.errno() == .EINTR {continue}
+		if n <= 0 {
+			fmt.eprintln("Chrome DevTools pipe closed before the response")
+			return {}, false
+		}
 		append(&b.buffer, ..buf[:n])
 	}
 }
 
 // Intercept every HTTP request before it can reach a live release.
-call :: proc(b: ^Browser, method: string, params: Params = nil) -> (Message, bool) {
+call :: proc(
+	b: ^Browser,
+	method: string,
+	params: Params = nil,
+	timeout := 10 * time.Second,
+	wait_for_load := false,
+) -> (
+	Message,
+	bool,
+) {
 	if !send(b, method, params) {return {}, false}
 	id := b.sequence
 	start := time.tick_now()
-	for time.tick_since(start) < 10 * time.Second {
-		m, ok := receive(b)
+	deadline := time.tick_add(start, timeout)
+	response: Message
+	loaded := !wait_for_load
+	for time.tick_since(start) < timeout {
+		m, ok := receive(b, deadline)
 		if !ok {break}
-		if m.id == id {return m, true}
-		if m.method == "Page.loadEventFired" {b.loaded = true}
+		// A navigation reply can precede the first usable document. Keep
+		// fulfilling intercepted requests while waiting for the load event.
+		if m.id == id {
+			response = m
+			if m.result.errorText != "" {return m, true}
+		}
+		if m.method == "Page.loadEventFired" && m.sessionId == b.session {loaded = true}
+		if response.id == id && loaded {return response, true}
 		if m.method != "Fetch.requestPaused" {continue}
 		request := m.params.request
 		if !strings.has_prefix(request.url, TEST_ROOT) || request.headers.Referer != "" {
@@ -171,7 +206,7 @@ call :: proc(b: ^Browser, method: string, params: Params = nil) -> (Message, boo
 			},
 		) {return {}, false}
 	}
-	fmt.eprintln("No response from Chrome for", method)
+	fmt.eprintln("Chrome did not complete", method, "after", time.tick_since(start))
 	return {}, false
 }
 
@@ -196,13 +231,12 @@ open_tab :: proc(b: ^Browser) -> bool {
 
 visit :: proc(b: ^Browser, file, fragment: string, expected: []string, fresh := false) -> bool {
 	if fresh && !open_tab(b) {return false}
-	b.loaded = false
 	hash, _ := strings.replace_all(fragment, ":", "%3A")
 	url := fmt.aprintf("file://%s#%s", file, hash)
-	nav, ok := call(b, "Page.navigate", {"url" = url})
+	// Fragment changes in the same document do not fire another load event.
+	nav, ok := call(b, "Page.navigate", {"url" = url}, wait_for_load = fresh)
 	if !ok || nav.result.errorText != "" {return false}
 	// Wait for layout and paint, including the CSS image requests.
-	start := time.tick_now()
 	clip := map[string]int {
 		"x"      = 0,
 		"y"      = 0,
@@ -210,12 +244,7 @@ visit :: proc(b: ^Browser, file, fragment: string, expected: []string, fresh := 
 		"height" = 1,
 		"scale"  = 1,
 	}
-	for {
-		if _, painted := call(b, "Page.captureScreenshot", {"clip" = clip});
-		   !painted {return false}
-		if b.loaded || !fresh {break}
-		if time.tick_since(start) > 10 * time.Second {return false}
-	}
+	if _, painted := call(b, "Page.captureScreenshot", {"clip" = clip}); !painted {return false}
 	doc, found := call(b, "DOM.getDocument", {"depth" = 0})
 	if !found {return false}
 	selector := fmt.aprintf(`[id="%s"]:target`, fragment) if fragment != "" else "#home"
@@ -312,7 +341,8 @@ run_browser_test :: proc(t: ^testing.T) {
 		input  = input[1],
 		output = output[0],
 	}
-	if _, ready := call(&b, "Browser.getVersion"); !ready {
+	// A cold browser must initialise its profile before answering the first command.
+	if _, ready := call(&b, "Browser.getVersion", timeout = 30 * time.Second); !ready {
 		testing.expect(
 			t,
 			false,
