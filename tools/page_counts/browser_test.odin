@@ -71,24 +71,24 @@ Browser :: struct {
 	sequence:      int,
 	buffer:        [dynamic]byte,
 	requests:      [dynamic]string,
-	loaded:        bool,
 }
 
 // Only decode the DevTools fields used by this test.
 Message :: struct {
-	id:     int,
-	method: string,
-	error:  struct {
+	id:        int,
+	method:    string,
+	sessionId: string,
+	error:     struct {
 		message: string,
 	},
-	result: struct {
+	result:    struct {
 		targetId, sessionId, errorText: string,
 		nodeId:                         int,
 		root:                           struct {
 			nodeId: int,
 		},
 	},
-	params: struct {
+	params:    struct {
 		requestId: string,
 		request:   struct {
 			url:     string,
@@ -164,6 +164,7 @@ call :: proc(
 	method: string,
 	params: Params = nil,
 	timeout := 10 * time.Second,
+	wait_for_load := false,
 ) -> (
 	Message,
 	bool,
@@ -172,11 +173,19 @@ call :: proc(
 	id := b.sequence
 	start := time.tick_now()
 	deadline := time.tick_add(start, timeout)
+	response: Message
+	loaded := !wait_for_load
 	for time.tick_since(start) < timeout {
 		m, ok := receive(b, deadline)
 		if !ok {break}
-		if m.id == id {return m, true}
-		if m.method == "Page.loadEventFired" {b.loaded = true}
+		// A navigation reply can precede the first usable document. Keep
+		// fulfilling intercepted requests while waiting for the load event.
+		if m.id == id {
+			response = m
+			if m.result.errorText != "" {return m, true}
+		}
+		if m.method == "Page.loadEventFired" && m.sessionId == b.session {loaded = true}
+		if response.id == id && loaded {return response, true}
 		if m.method != "Fetch.requestPaused" {continue}
 		request := m.params.request
 		if !strings.has_prefix(request.url, TEST_ROOT) || request.headers.Referer != "" {
@@ -197,7 +206,7 @@ call :: proc(
 			},
 		) {return {}, false}
 	}
-	fmt.eprintln("No response from Chrome for", method, "after", time.tick_since(start))
+	fmt.eprintln("Chrome did not complete", method, "after", time.tick_since(start))
 	return {}, false
 }
 
@@ -222,13 +231,12 @@ open_tab :: proc(b: ^Browser) -> bool {
 
 visit :: proc(b: ^Browser, file, fragment: string, expected: []string, fresh := false) -> bool {
 	if fresh && !open_tab(b) {return false}
-	b.loaded = false
 	hash, _ := strings.replace_all(fragment, ":", "%3A")
 	url := fmt.aprintf("file://%s#%s", file, hash)
-	nav, ok := call(b, "Page.navigate", {"url" = url})
+	// Fragment changes in the same document do not fire another load event.
+	nav, ok := call(b, "Page.navigate", {"url" = url}, wait_for_load = fresh)
 	if !ok || nav.result.errorText != "" {return false}
 	// Wait for layout and paint, including the CSS image requests.
-	start := time.tick_now()
 	clip := map[string]int {
 		"x"      = 0,
 		"y"      = 0,
@@ -236,12 +244,7 @@ visit :: proc(b: ^Browser, file, fragment: string, expected: []string, fresh := 
 		"height" = 1,
 		"scale"  = 1,
 	}
-	for {
-		if _, painted := call(b, "Page.captureScreenshot", {"clip" = clip});
-		   !painted {return false}
-		if b.loaded || !fresh {break}
-		if time.tick_since(start) > 10 * time.Second {return false}
-	}
+	if _, painted := call(b, "Page.captureScreenshot", {"clip" = clip}); !painted {return false}
 	doc, found := call(b, "DOM.getDocument", {"depth" = 0})
 	if !found {return false}
 	selector := fmt.aprintf(`[id="%s"]:target`, fragment) if fragment != "" else "#home"
