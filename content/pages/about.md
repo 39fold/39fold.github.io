@@ -23,12 +23,15 @@ move it to another machine and get it running again after a failure.
   organisations that
   [help people grow](https://rachel.fast.ai/posts/2015-07-27-not-pipeline/).
 
+You can reach me at `to39fold` followed by the at sign and `proton.me`.
+
 ## Why 39fold?
 
 The name comes from a remarkable piece of natural engineering.
 
-Each half of the [human vault particle](https://pmc.ncbi.nlm.nih.gov/articles/PMC7618893/)
-is built from 39 copies of the same protein.
+Each half of the
+[human vault particle](https://pmc.ncbi.nlm.nih.gov/articles/PMC7618893/) is
+built from 39 copies of the same protein.
 
 <figure class="vault">
   <!-- VAULT -->
@@ -36,6 +39,5 @@ is built from 39 copies of the same protein.
 
 I aspire to that same economy of design in software.
 
-[Selected work](/#work) ·
-[Engineering notes](/notes.html) ·
+[Selected work](/#work) · [Engineering notes](/notes.html) ·
 [More projects on GitHub](https://github.com/39fold)
