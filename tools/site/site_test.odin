@@ -303,7 +303,7 @@ portfolio_navigation :: proc(t: ^testing.T) {
 	testing.expect(t, local && path == "/index.html" && fragment == "work")
 	testing.expect_value(t, single_id(path, fragment), "work")
 	offline := single_content(Post{url = "/index.html", content = home_content()})
-	for expected in ([]string{`<h1>`, `id="work"`, `href="#work"`, `href="#index"`, `href="#about"`, `href="#sourcegrove"`}) {
+	for expected in ([]string{`<h1>`, `id="work"`, `href="#work"`, `href="#index"`, `href="#about"`, `href="#rebraid"`}) {
 		testing.expect(t, strings.contains(offline, expected), expected)
 	}
 	testing.expect(t, !strings.contains(offline, `href="/`))

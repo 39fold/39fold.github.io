@@ -4,6 +4,31 @@ import "core:encoding/json"
 import "core:fmt"
 import "core:strings"
 
+// Keep published bookmarks inside their new targets so CSS can still open
+// the article and the selected wiki page without JavaScript.
+hubble_bookmarks :: proc(article: string) -> string {
+	scanner := HTML_Scanner {
+		source = article,
+	}
+	defer delete(scanner.elements)
+	b := strings.builder_make()
+	offset := 0
+	for {
+		token, ok := html_next(&scanner)
+		if !ok {break}
+		if token.closing || token.name == "" {continue}
+		id, found := html_attribute(token, "id")
+		if !found {continue}
+		// The "Inside Rebraid" heading also contains the name in its slug.
+		legacy := replace(id, "rebraid", "sourcegrove")
+		strings.write_string(&b, article[offset:token.end])
+		fmt.sbprintf(&b, `<span id="%s"></span>`, escape(legacy))
+		offset = token.end
+	}
+	strings.write_string(&b, article[offset:])
+	return strings.to_string(b)
+}
+
 // Keep one copy of each lead. A reader can follow it from either end.
 Hubble_Notebook :: struct {
 	pages: []struct {
@@ -19,7 +44,7 @@ hubble_article :: proc(content: string) -> string {
 	data := read("content/pages/hubble.json")
 	book: Hubble_Notebook
 	check(json.unmarshal(transmute([]byte)data, &book) == nil, "Invalid Hubble notebook")
-	// Dot centres are percentages of the captured graph, measured in Sourcegrove.
+	// Dot centres are percentages of the captured graph, measured in Rebraid.
 	links := strings.builder_make()
 	for p in book.pages {
 		x, y := p.dot[0], p.dot[1]

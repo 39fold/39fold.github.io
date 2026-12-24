@@ -9,7 +9,7 @@ import "core:strings"
 import "core:testing"
 
 @(test)
-sourcegrove_published_example :: proc(t: ^testing.T) {
+rebraid_published_example :: proc(t: ^testing.T) {
 	arena: virtual.Arena
 	defer virtual.arena_destroy(&arena)
 	context.allocator = virtual.arena_allocator(&arena)
@@ -22,13 +22,19 @@ sourcegrove_published_example :: proc(t: ^testing.T) {
 	// Rebuilding must also replace an existing destination successfully.
 	build_single(output)
 	testing.expect_value(t, read(concat(output, "/index.html")), html)
-	marker := `<article id="sourcegrove"`
+	marker := `<article id="rebraid"`
 	start := strings.index(html, marker)
-	if !testing.expect(t, start >= 0, "Sourcegrove article is published") {return}
+	if !testing.expect(t, start >= 0, "Rebraid article is published") {return}
 	end := strings.index(html[start:], "</article>")
-	if !testing.expect(t, end >= 0, "Sourcegrove article has an end") {return}
+	if !testing.expect(t, end >= 0, "Rebraid article has an end") {return}
 	article := html[start:start + end]
-	for name in ([]string{"hubble-m100", "hubble-star", "sourcegrove-suggestion", "sourcegrove-kept", "sourcegrove-hubble-graph"}) {
+	testing.expect(t, strings.contains(article, "<h2>Rebraid</h2>"))
+	testing.expect(t, strings.contains(article, `href="https://github.com/39fold/rebraid"`))
+	testing.expect(t, !strings.contains(article, `href="#sourcegrove`))
+	for id in ([]string{"sourcegrove", "sourcegrove:m100", "sourcegrove:explore-the-wiki", "sourcegrove:inside-sourcegrove"}) {
+		testing.expect(t, strings.contains(article, fmt.aprintf(`id="%s"`, id)), id)
+	}
+	for name in ([]string{"hubble-m100", "hubble-star", "rebraid-suggestion", "rebraid-kept", "rebraid-hubble-graph"}) {
 		image := read(fmt.aprintf("site/images/%s.png", name))
 		embedded := fmt.aprintf(
 			`src="data:image/png;base64,%s"`,
@@ -54,10 +60,12 @@ sourcegrove_published_example :: proc(t: ^testing.T) {
 		sources[url] = true
 		dot := fmt.aprintf(
 			`href="%s" aria-label="%s" style="left:`,
-			fragment_href(single_id("/sourcegrove.html", slug(p.title))),
+			fragment_href(single_id("/rebraid.html", slug(p.title))),
 			escape(p.title),
 		)
 		testing.expect_value(t, strings.count(article, dot), 1)
+		bookmark := fmt.aprintf(`<span id="sourcegrove:%s"></span>`, slug(p.title))
+		testing.expect(t, strings.contains(article, bookmark), p.title)
 		testing.expect(
 			t,
 			strings.contains(article, fmt.aprintf(`href="%s"`, escape(p.url))),
