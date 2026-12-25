@@ -202,13 +202,14 @@ single_page :: proc(posts: []Post) -> string {
 	}
 	for name in STANDALONE_PAGES {
 		p := load_page(name)
-		fmt.sbprintf(
-			&b,
+		article := fmt.aprintf(
 			`<article id="%s" class="view"><h2>%s</h2>%s</article>`,
 			name,
 			escape(p.title),
 			single_content(p),
 		)
+		if name == "rebraid" {article = hubble_bookmarks(article)}
+		strings.write_string(&b, article)
 	}
 	strings.write_string(
 		&b,

@@ -2,7 +2,7 @@
 layout: default
 ---
 
-# Sourcegrove
+# Rebraid
 
 Hubble took these pictures 34 days apart. The same flawed mirror caught the
 light both times.
@@ -23,13 +23,13 @@ What caught my attention was the other thing they examined.
 
 ## What was still on Earth
 
-I’m building Sourcegrove, a local research wiki. I’d been saving short extracts
+I’m building Rebraid, a local research wiki. I’d been saving short extracts
 and my own notes as I read about Hubble. On my page about the equipment used to
-test the mirror, Sourcegrove suggested a connection to the camera handbook.
+test the mirror, Rebraid suggested a connection to the camera handbook.
 
 <figure>
-  <img src="/images/sourcegrove-suggestion.png" alt="Sourcegrove suggests comparing The test rig with Two measurements. The notes share the words error, mirror and primary. Below them is a Keep lead button.">
-  <figcaption>My notes on <a href="#the-test-rig">the investigation</a> and <a href="#two-measurements">the camera handbook</a> as they appeared together in Sourcegrove.</figcaption>
+  <img src="/images/rebraid-suggestion.png" alt="Rebraid suggests comparing The test rig with Two measurements. The notes share the words error, mirror and primary. Below them is a Keep lead button.">
+  <figcaption>My notes on <a href="#the-test-rig">the investigation</a> and <a href="#two-measurements">the camera handbook</a> as they appeared together in Rebraid.</figcaption>
 </figure>
 
 I opened both documents. The phrase I was looking for in the
@@ -74,7 +74,7 @@ why its measurements mattered.
 <details>
   <summary>See the note I saved with the connection</summary>
   <figure>
-    <img src="/images/sourcegrove-kept.png" alt="The same two notes now appear as a tentative lead. My note reads “The preserved test apparatus became evidence for the repair. The camera designers could compare its measurements with star images from orbit.”">
+    <img src="/images/rebraid-kept.png" alt="The same two notes now appear as a tentative lead. My note reads “The preserved test apparatus became evidence for the repair. The camera designers could compare its measurements with star images from orbit.”">
     <figcaption>The connection is still a tentative lead. I can follow it in either direction from <a href="#the-test-rig">The test rig</a> or <a href="#two-measurements">Two measurements</a>.</figcaption>
   </figure>
 </details>
@@ -105,7 +105,7 @@ still measure [where the lens was](#wrong-curve). They could only reconstruct
 
 ## Which connections did I keep?
 
-Sourcegrove suggested 54 pairs of pages based on words they shared. One of those
+Rebraid suggested 54 pairs of pages based on words they shared. One of those
 words was **left**.
 
 In [my note on M100](#galaxy-before), it meant the photograph on the left. In
@@ -131,7 +131,7 @@ I can follow two lines from [The test rig](#the-test-rig). One takes me back to
 
 <figure>
   <div class="wiki-graph">
-    <img src="/images/sourcegrove-hubble-graph.png" alt="Sourcegrove’s graph of 24 Hubble pages. Dashed lines join The test rig to Wrong curve and Two measurements.">
+    <img src="/images/rebraid-hubble-graph.png" alt="Rebraid’s graph of 24 Hubble pages. Dashed lines join The test rig to Wrong curve and Two measurements.">
     <!-- HUBBLE LINKS -->
   </div>
   <figcaption>Select a dot to open its wiki page. The 24 dashed lines are leads I kept. Larger dots have more of them. When two passages share more of their wording, they pull their pages closer together. Rings and dotted lines mark five more suggestions.</figcaption>
@@ -152,7 +152,7 @@ mine.
 
 <!-- HUBBLE -->
 
-## Inside Sourcegrove
+## Inside Rebraid
 
 The core is written in Odin and compiled to WebAssembly. The browser stores the
 library in IndexedDB. The comparisons here work without a language model. If you
@@ -162,5 +162,5 @@ citations.
 The project builds on
 [Andrej Karpathy’s LLM Wiki idea](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f).
 
-[Sourcegrove on GitHub](https://github.com/39fold/sourcegrove) ·
+[Rebraid on GitHub](https://github.com/39fold/rebraid) ·
 [← Selected work](/#work)
