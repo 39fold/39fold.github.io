@@ -9,7 +9,7 @@ selector remembers Light or Dark locally. System clears the override.
 ## Build and check
 
 Run from the repository root with [Odin](https://odin-lang.org/docs/)
-`dev-2026-11`, the release pinned in CI.
+`dev-2026-12-nightly`, the nightly release CI installs.
 
 ```sh
 odin test tools/site

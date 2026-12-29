@@ -27,7 +27,7 @@ jobs:
         uses: laytan/setup-odin@v2
         with:
           token: ${{ github.token }}
-          release: dev-2026-11
+          release: nightly
       - name: Test, audit and build
         run: |
           odin test tools/site
