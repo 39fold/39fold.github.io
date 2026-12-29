@@ -25,8 +25,9 @@ before replacing `_site/`. The last command rechecks the generated file.
 ## Deployment and visit estimates
 
 [GitHub Actions](.github/workflows/pages.yml) checks pull requests and
-publishes `main` to GitHub Pages. The homepage colophon shows estimated
-visits at deployment. The **Deploy site** summary ranks article opens.
+publishes `main` to GitHub Pages on every push and once daily. The homepage
+colophon shows estimated visits at deployment. The **Deploy site** summary
+ranks article opens.
 
 Only the published copy requests counter images. A direct article link can
 request both `site.gif` and `note-<slug>.gif`. Headings share the article
