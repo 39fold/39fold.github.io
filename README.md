@@ -9,7 +9,7 @@ selector remembers Light or Dark locally. System clears the override.
 ## Build and check
 
 Run from the repository root with [Odin](https://odin-lang.org/docs/)
-`dev-2026-11`, the release pinned in CI.
+`dev-2026-12-nightly`, the nightly release CI installs.
 
 ```sh
 odin test tools/site
@@ -25,8 +25,9 @@ before replacing `_site/`. The last command rechecks the generated file.
 ## Deployment and visit estimates
 
 [GitHub Actions](.github/workflows/pages.yml) checks pull requests and
-publishes `main` to GitHub Pages. The homepage colophon shows estimated
-visits at deployment. The **Deploy site** summary ranks article opens.
+publishes `main` to GitHub Pages on every push and once daily. The homepage
+colophon shows estimated visits at deployment. The **Deploy site** summary
+ranks article opens.
 
 Only the published copy requests counter images. A direct article link can
 request both `site.gif` and `note-<slug>.gif`. Headings share the article

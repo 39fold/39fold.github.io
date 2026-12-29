@@ -35,7 +35,7 @@ site_and_post_counts :: proc(t: ^testing.T) {
 	testing.expect(t, rendered)
 	testing.expect(t, !strings.contains(page, "%!"), "no formatting errors in counter CSS")
 	testing.expect(t, strings.contains(page, `body::after { content:""; background-image:url("`))
-	testing.expect(t, strings.contains(page, "<summary>Colophon · About 1,234,567 visits as of "))
+	testing.expect(t, strings.contains(page, "<p>About 1,234,567 visits as of "))
 	testing.expect_value(
 		t,
 		strings.count(
@@ -61,7 +61,7 @@ estimates_and_ranking :: proc(t: ^testing.T) {
 	arena: virtual.Arena
 	defer virtual.arena_destroy(&arena)
 	context.allocator = virtual.arena_allocator(&arena)
-	testing.expect_value(t, estimate(1, time.Time{}), " · About 1 visit as of 1 January 1970")
+	testing.expect_value(t, estimate(1, time.Time{}), "About 1 visit as of 1 January 1970")
 	testing.expect(t, strings.contains(estimate(0, time.Time{}), "About 0 visits"))
 	notes := []Note{{"note-c", 0}, {"note-b", 5}, {"note-a", 5}}
 	summary := report(21, notes)

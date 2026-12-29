@@ -67,7 +67,7 @@ published_notes :: proc(source: string, counts: Counts) -> ([]Note, bool) {
 estimate :: proc(visits: u64, now: time.Time) -> string {
 	count := fmt.aprintf("%d", visits)
 	b := strings.builder_make()
-	strings.write_string(&b, " · About ")
+	strings.write_string(&b, "About ")
 	for digit, i in count {
 		if i > 0 && (len(count) - i) % 3 == 0 {
 			strings.write_byte(&b, ',')
