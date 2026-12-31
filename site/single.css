@@ -58,8 +58,8 @@ time, small, .tags, footer { color: var(--soft) }
   main > #home { display: block }
   main:has(> .view:not(#home):target, > .view:not(#home) :target) > #home { display: none }
   main > .view:target, main > .view:has(:target) { display: block }
-  body:has(#work:target, :is(#rebraid, #lighten):target,
-           :is(#rebraid, #lighten) :target) header a[href="#work"],
+  body:has(#work:target, :is(#rebraid, #lighten, #poke):target,
+           :is(#rebraid, #lighten, #poke) :target) header a[href="#work"],
   body:has(#index:target, #index :target) a[href="#index"],
   body:has(#topics:target, #topics :target) a[href="#topics"],
   body:has(#aihub:target, #aihub :target) a[href="#aihub"],
@@ -77,10 +77,11 @@ ul, ol { padding-left: 1.35em }
 img { display: block; max-width: 100%; height: auto; margin: 1rem auto }
 #rebraid { max-width: none }
 #rebraid > :is(h2, h3, p, details) { max-width: 39rem; margin-inline: auto }
-:is(#rebraid, #lighten) figure { max-width: 46rem; margin: 1.5rem auto 2.5rem }
-:is(#rebraid, #lighten) img { border-radius: .75rem; outline: 1px solid var(--rule); outline-offset: -1px }
-:is(#rebraid, #lighten) figcaption { font-size: .94rem; line-height: 1.5; color: var(--soft) }
-:is(#rebraid, #lighten) summary { color: var(--accent); font-weight: 600 }
+:is(#rebraid, #lighten, #poke) figure { max-width: 46rem; margin: 1.5rem auto 2.5rem }
+:is(#rebraid, #lighten, #poke) img { border-radius: .75rem; outline: 1px solid var(--rule); outline-offset: -1px }
+:is(#rebraid, #lighten, #poke) figcaption { font-size: .94rem; line-height: 1.5; color: var(--soft) }
+:is(#rebraid, #lighten, #poke) summary { color: var(--accent); font-weight: 600 }
+#poke pre { white-space: pre-wrap }
 :is(#rebraid, #lighten) details figure { margin: .5rem auto 1rem }
 .wiki-graph { position: relative; margin-bottom: 1rem }
 #rebraid .wiki-graph img { margin: 0; width: 100% }

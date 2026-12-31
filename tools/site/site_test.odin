@@ -307,7 +307,7 @@ portfolio_navigation :: proc(t: ^testing.T) {
 	for expected in ([]string{`<h1>`, `id="work"`, `href="#work"`, `href="#index"`, `href="#about"`}) {
 		testing.expect(t, strings.contains(offline, expected), expected)
 	}
-	for project in ([]string{"rebraid", "lighten"}) {
+	for project in ([]string{"rebraid", "lighten", "poke"}) {
 		testing.expect(t, strings.contains(offline, fmt.aprintf(`href="#%s"`, project)), project)
 	}
 	testing.expect(t, !strings.contains(offline, `href="/`))

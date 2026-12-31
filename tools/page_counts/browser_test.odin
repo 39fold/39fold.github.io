@@ -368,6 +368,7 @@ run_browser_test :: proc(t: ^testing.T) {
 		{file, "about", false, nil},
 		{file, "aihub", false, nil},
 		{file, "lighten", false, nil},
+		{file, "poke", false, nil},
 		{file, "note-shape-up", true, both},
 		{file, "note-shape-up:introduction", true, both},
 		{offline, "note-shape-up", true, nil},
