@@ -168,7 +168,7 @@ load_page :: proc(name: string) -> Post {
 	return Post{title = title, url = fmt.aprintf("/%s.html", name), content = content}
 }
 
-STANDALONE_PAGES :: [?]string{"about", "aihub", "rebraid"}
+STANDALONE_PAGES :: [?]string{"about", "aihub", "rebraid", "lighten"}
 
 home_content :: proc() -> string {
 	home := #load("../../site/home.html", string)

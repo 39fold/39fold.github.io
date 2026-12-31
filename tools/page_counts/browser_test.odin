@@ -367,6 +367,7 @@ run_browser_test :: proc(t: ^testing.T) {
 		{file, "note-thats-the-power-of-ten", false, {"note-thats-the-power-of-ten.gif"}},
 		{file, "about", false, nil},
 		{file, "aihub", false, nil},
+		{file, "lighten", false, nil},
 		{file, "note-shape-up", true, both},
 		{file, "note-shape-up:introduction", true, both},
 		{offline, "note-shape-up", true, nil},
