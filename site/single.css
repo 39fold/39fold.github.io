@@ -75,6 +75,7 @@ summary { cursor: pointer; padding: .8rem 0 }
 li { margin-bottom: .4em }
 ul, ol { padding-left: 1.35em }
 img { display: block; max-width: 100%; height: auto; margin: 1rem auto }
+.themed-screenshot > img + img { display: none }
 #rebraid { max-width: none }
 #rebraid > :is(h2, h3, p, details) { max-width: 39rem; margin-inline: auto }
 :is(#rebraid, #lighten, #poke, #bundlr) figure { max-width: 46rem; margin: 1.5rem auto 2.5rem }
