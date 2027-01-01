@@ -90,13 +90,13 @@ jobs:
           fi
           cat "$stage/report.md" >> "$GITHUB_STEP_SUMMARY"
           mv "$stage/index.html" _site/index.html
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
       - name: Deploy
         id: deployment
         continue-on-error: true
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
       # The artifact service can return a stale listing just after upload.
       - name: Wait before retrying deployment
         if: steps.deployment.outcome == 'failure'
@@ -104,4 +104,4 @@ jobs:
       - name: Retry deployment
         if: steps.deployment.outcome == 'failure'
         id: deployment_retry
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
