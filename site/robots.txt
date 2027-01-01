@@ -1,5 +1,5 @@
 User-agent: *
-Disallow: /
+Allow: /
 
 User-agent: AdsBot-Google
 Disallow: /
@@ -17,16 +17,4 @@ User-agent: Mediapartners
 Disallow: /
 
 User-agent: AdsBot
-Disallow: /
-
-User-agent: Googlebot-Image
-Disallow: /
-
-User-agent: Googlebot-Video
-Disallow: /
-
-User-agent: Googlebot-News
-Disallow: /
-
-User-agent: Googlebot-Mobile
 Disallow: /
