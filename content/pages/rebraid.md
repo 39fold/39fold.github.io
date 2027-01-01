@@ -4,35 +4,43 @@ layout: default
 
 # Rebraid
 
-Hubble took these pictures 34 days apart. The same flawed mirror caught the
-light both times.
+While reading about the first servicing mission to the Hubble Space
+Telescope, I kept coming back to these two photographs of the same
+galaxy. Hubble took them 34 days apart, using the same faulty mirror.
 
 <figure id="m100">
   <img loading="eager" src="/images/hubble-m100.png" alt="The core of M100 looks hazy on the left. On the right, individual bright clusters and dark lanes stand out along the spiral arms.">
   <figcaption>Galaxy M100 on 27 November and 31 December 1993. Astronauts replaced the camera between exposures. <a href="https://science.nasa.gov/asset/hubble/pictures-of-galaxy-m100-with-hubbles-old-and-new-optics/">NASA and the Space Telescope Science Institute</a>.</figcaption>
 </figure>
 
-I wanted to know how the engineers who built the new camera knew exactly how
-wrong to make its mirrors. The mirror they had to compensate for was already in
-orbit.
+I could understand why the engineers would design a camera to compensate
+for the fault in Hubble’s main mirror. What I couldn’t work out was how
+they knew precisely how much to compensate for. How do you measure a
+mirror that’s already in orbit?
 
-I found part of the answer in the camera handbook. Engineers had studied
-photographs of stars taken by Hubble. I could understand why they’d do that.
-
-What caught my attention was the other thing they examined.
+I’m building Rebraid, a research wiki that runs locally in your browser.
+As I was reading up on the repair, I used it to save short extracts
+from the documents I came across, along with my own notes. Rebraid
+suggests connections between passages. I’ve included a copy of my wiki
+so you can see which suggestions I followed up and why.
 
 ## What was still on Earth
 
-I’m building Rebraid, a local research wiki. I’d been saving short extracts
-and my own notes as I read about Hubble. On my page about the equipment used to
-test the mirror, Rebraid suggested a connection to the camera handbook.
+I found part of the answer in the handbook for the new camera. The
+engineers had studied photographs of stars taken by Hubble to see how
+the mirror spread out the light from a star. I was less clear about
+the second method they’d used.
+
+While I was taking notes on NASA’s investigation into the fault,
+Rebraid suggested I compare my page on the equipment used to test the
+mirror with the passage I’d saved from the handbook.
 
 <figure>
   <img src="/images/rebraid-suggestion.png" alt="Rebraid suggests comparing The test rig with Two measurements. The notes share the words error, mirror and primary. Below them is a Keep lead button.">
   <figcaption>My notes on <a href="#the-test-rig">the investigation</a> and <a href="#two-measurements">the camera handbook</a> as they appeared together in Rebraid.</figcaption>
 </figure>
 
-I opened both documents. The phrase I was looking for in the
+I went back to both documents. The phrase that had puzzled me in the
 [handbook](https://www.stsci.edu/files/live/sites/www/files/home/hst/documentation/_documents/wfpc2/wfpc2_ihb_cycle3.pdf#page=50)
 was “fixtures used during the figuring of the primary mirror”. Figuring is the
 work of polishing a mirror to the right shape.
@@ -43,29 +51,27 @@ again for the
 [final precision test](https://ntrs.nasa.gov/api/citations/19910003124/downloads/19910003124.pdf#page=31).
 According to that test, the mirror exceeded its specifications.
 
-[Two other tests](#two-warnings) had raised doubts. The team had discounted both
-results.
+[Two other tests](#two-warnings) had raised doubts, but the team had
+discounted both results. Why would the camera designers be interested
+in measurements from the very instrument that had failed to pick up
+the fault?
 
-So why would anyone trust that instrument to tell them what had gone wrong?
+What I’d overlooked was a detail in
+[NASA’s investigation report](https://ntrs.nasa.gov/api/citations/19910003124/downloads/19910003124.pdf#page=5).
+The manufacturer had kept the instrument **“exactly as it was”**.
 
-Four words in
-[NASA’s investigation report](https://ntrs.nasa.gov/api/citations/19910003124/downloads/19910003124.pdf#page=5)
-made the difference for me. The manufacturer had kept it **“exactly as it
-was”**.
-
-This time, the investigators measured the instrument itself.
-
-A lens inside it was 1.3 millimetres out of position. The investigators
-calculated what shape the mirror would take if you polished it using that faulty
-instrument as your guide. The result accounted for the blur in Hubble’s
-photographs.
+That meant the investigators could measure the instrument itself. They
+found a lens 1.3 millimetres out of position. Knowing how far out it
+was, they could calculate the shape you’d end up with if you used that
+instrument to guide you as you polished the mirror. The result accounted
+for the blur in Hubble’s photographs.
 
 ## A mistake made on purpose
 
-I went back to the handbook. The camera team had two ways to work out the shape
-of a mirror already in orbit. They could study the way it spread out the light
-from a star. And they could examine the equipment that had guided the polishing
-back on Earth.
+Reading the two passages together, I could see how the camera team
+could check what they’d learnt from the photographs taken in orbit.
+The equipment that had guided the polishing of the mirror was still
+on Earth, complete with the fault that had given the mirror its shape.
 
 I chose **Keep with note**. The next time I read about the faulty instrument, I
 wanted to be able to find the paragraph in the camera handbook that explained
@@ -85,8 +91,10 @@ the handbook calls a
 They shaped them so that light spread out by Hubble’s main mirror would come
 back together at the detector.
 
-When Hubble took [the photograph on the right](#m100), both errors were there.
-One of them was deliberate.
+If you look again at [the photograph on the right](#m100), the original
+error in the main mirror is still there. What’s changed is that the
+designers have deliberately introduced a second error to compensate
+for it.
 
 ## How did the lens get there?
 
@@ -99,35 +107,37 @@ The board thought this was the most likely explanation. But the
 [records needed to reconstruct the original alignment](https://ntrs.nasa.gov/api/citations/19910003124/downloads/19910003124.pdf#page=42)
 were missing.
 
-That left me with two quite different things to save. The investigators could
-still measure [where the lens was](#wrong-curve). They could only reconstruct
-[how it might have got there](#stray-reflection).
+I kept separate notes on [where the lens was](#wrong-curve) and
+[how it might have got there](#stray-reflection). I wanted to be able
+to tell, when I came back to my notes, which part the investigators
+had measured and which part they’d had to reconstruct.
 
 ## Which connections did I keep?
 
-Rebraid suggested 54 pairs of pages based on words they shared. One of those
-words was **left**.
+While I was putting this example together, Rebraid suggested I compare
+54 pairs of pages based on the words they had in common. One of the
+words that cropped up was **left**.
 
 In [my note on M100](#galaxy-before), it meant the photograph on the left. In
 [my note on the 2009 servicing mission](#back-to-earth), it meant that two
 instruments had left the telescope.
 
-Both notes mentioned a camera. What I wanted to know was what happened in the 34
-days between the photographs.
-
-I skipped the link to 2009 and kept the one to
+Both notes mentioned a camera as well. As I was interested in what
+had happened in the 34 days between the photographs, I skipped the
+link to 2009 and kept the one to
 [the spacewalk on 6 December 1993](#third-spacewalk). Nine days after the first
 photograph, two astronauts set out to replace the camera that took it.
 
-I kept a connection when one passage helped me answer a question the other
-raised. That gave me 24 tentative leads. For each one, I wrote down what I’d
-learned by reading the two passages together.
+I ended up keeping 24 tentative leads. For each one, I wrote down what
+I’d learnt by reading the two passages together. I found that a useful
+way of deciding whether a connection was worth keeping.
 
 ## Explore the wiki
 
-I can follow two lines from [The test rig](#the-test-rig). One takes me back to
-[how the mirror got its shape](#wrong-curve). The other takes me forward to
-[how the camera team worked out the correction](#two-measurements).
+I’ve included a read-only copy of the wiki below. If you’d like to
+follow the same trail, start with [The test rig](#the-test-rig).
+One connection takes us back to [how the mirror got its shape](#wrong-curve).
+The other takes us forward to [how the camera team worked out the correction](#two-measurements).
 
 <figure>
   <div class="wiki-graph">
@@ -137,9 +147,8 @@ I can follow two lines from [The test rig](#the-test-rig). One takes me back to
   <figcaption>Select a dot to open its wiki page. The 24 dashed lines are leads I kept. Larger dots have more of them. When two passages share more of their wording, they pull their pages closer together. Rings and dotted lines mark five more suggestions.</figcaption>
 </figure>
 
-You can browse a read-only copy of the wiki below. Each page links to the
-publication I took notes on. Quotation marks distinguish the authors’ words from
-mine.
+Each page links back to the publication I was reading. Quotation marks
+distinguish the authors’ words from mine.
 
 <details>
   <summary>One more photograph. Did the new camera sharpen this star too?</summary>
@@ -154,13 +163,14 @@ mine.
 
 ## Inside Rebraid
 
-The core is written in Odin and compiled to WebAssembly. The browser stores the
-library in IndexedDB. The comparisons here work without a language model. If you
-connect one locally, it can propose wiki edits and answer questions with
-citations.
-
-The project builds on
+I’ve based Rebraid on
 [Andrej Karpathy’s LLM Wiki idea](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f).
+I wrote the core in Odin and compiled it to WebAssembly. Your browser
+stores the library locally in IndexedDB.
+
+You can try the comparisons I’ve described here without a language
+model. If you have one running locally, you can also ask it to suggest
+edits to the wiki or answer a question with references to your sources.
 
 [Rebraid on GitHub](https://github.com/39fold/rebraid) ·
 [← Selected work](/#work)
