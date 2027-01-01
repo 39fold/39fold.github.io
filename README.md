@@ -26,17 +26,11 @@ before replacing `_site/`. The last command rechecks the generated file.
 
 [GitHub Actions](.github/workflows/pages.yml) checks pull requests and
 publishes `main` to GitHub Pages on every push and once daily. The homepage
-colophon shows estimated visits at deployment. The **Deploy site** summary
-ranks article opens.
-
-Only the published copy requests counter images. A direct article link can
-request both `site.gif` and `note-<slug>.gif`. Headings share the article
-counter. Requests include repeat visits and bots, while caches and blockers
-can hide visits. The [counter](tools/page_counts/) assigns no visitor IDs.
+colophon shows estimated visits at deployment.
 
 Keep the [page-counts-v1 release](https://github.com/39fold/39fold.github.io/releases/tag/page-counts-v1)
-and its assets intact. Deployment uploads only missing images and falls back
-to the verified offline file if counting fails.
+and all existing assets intact. Deployment uploads only `site.gif` if missing
+and falls back to the verified offline file if counting fails.
 
 After building on Linux, run `odin test tools/page_counts -define:TEST_CHROME=true`
 to check both versions with HTTP requests intercepted locally. Set `CHROME`
