@@ -34,7 +34,7 @@ rebraid_published_example :: proc(t: ^testing.T) {
 	for id in ([]string{"sourcegrove", "sourcegrove:m100", "sourcegrove:explore-the-wiki", "sourcegrove:inside-sourcegrove"}) {
 		testing.expect(t, strings.contains(article, fmt.aprintf(`id="%s"`, id)), id)
 	}
-	for name in ([]string{"hubble-m100", "hubble-star", "rebraid-suggestion", "rebraid-kept", "rebraid-hubble-graph"}) {
+	for name in ([]string{"hubble-m100", "hubble-star", "rebraid-library", "rebraid-suggestion", "rebraid-kept", "rebraid-hubble-graph"}) {
 		image := read(fmt.aprintf("site/images/%s.png", name))
 		embedded := fmt.aprintf(
 			`src="data:image/png;base64,%s"`,
@@ -59,9 +59,11 @@ rebraid_published_example :: proc(t: ^testing.T) {
 		url := strings.split(p.url, "#")[0]
 		sources[url] = true
 		dot := fmt.aprintf(
-			`href="%s" aria-label="%s" style="left:`,
+			`href="%s" aria-label="%s" style="--x:%.2f%%;top:%.2f%%"`,
 			fragment_href(single_id("/rebraid.html", slug(p.title))),
 			escape(p.title),
+			p.dot[0],
+			p.dot[1],
 		)
 		testing.expect_value(t, strings.count(article, dot), 1)
 		bookmark := fmt.aprintf(`<span id="sourcegrove:%s"></span>`, slug(p.title))

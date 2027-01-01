@@ -85,9 +85,14 @@ img { display: block; max-width: 100%; height: auto; margin: 1rem auto }
 :is(#rebraid, #lighten) details figure { margin: .5rem auto 1rem }
 .wiki-graph { position: relative; margin-bottom: 1rem }
 #rebraid .wiki-graph img { margin: 0; width: 100% }
-.wiki-graph a { position: absolute; width: 2rem; height: 2rem; transform: translate(-50%, -50%); border-radius: 50% }
-.wiki-graph a:is(:hover, :focus-visible) { z-index: 1; outline: 2px solid #bed5ac }
-.wiki-graph a:is(:hover, :focus-visible)::after { content: attr(aria-label); position: absolute; left: 50%; bottom: 100%; transform: translateX(-30%); width: max-content; padding: .2rem .55rem; background: #edf0e8; color: #18211b; border-radius: .35rem; font-size: .88rem }
+.wiki-graph a { position: absolute; left: var(--x); width: 2rem; height: 2rem; transform: translate(-50%, -50%); border-radius: 50% }
+.wiki-graph a:is(:hover, :focus-visible) { z-index: 1; outline: 2px solid #ffe878 }
+/* Align the label and the map at the same percentage so edge labels stay in view. */
+.wiki-graph a:is(:hover, :focus-visible)::after {
+  content: attr(aria-label); position: absolute; left: 50%; bottom: 100%;
+  transform: translateX(calc(-1 * var(--x))); width: max-content; pointer-events: none;
+  padding: .2rem .55rem; background: #ffe878; color: #062f29; border-radius: .35rem; font-size: .88rem
+}
 .notebook { max-width: 39rem; margin: 1.5rem auto 2.5rem; border-top: 1px solid var(--rule) }
 .notebook details ul { columns: 2; padding: 0; list-style: none }
 .notebook details li { break-inside: avoid }

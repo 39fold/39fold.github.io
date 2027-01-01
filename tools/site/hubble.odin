@@ -51,7 +51,7 @@ hubble_article :: proc(content: string) -> string {
 		check(x > 0 && x < 100 && y > 0 && y < 100, concat("Invalid graph position for ", p.title))
 		fmt.sbprintf(
 			&links,
-			`<a href="#%s" aria-label="%s" style="left:%.2f%%;top:%.2f%%"></a>`,
+			`<a href="#%s" aria-label="%s" style="--x:%.2f%%;top:%.2f%%"></a>`,
 			slug(p.title),
 			escape(p.title),
 			x,
