@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "A tech stack for a good day’s work"
+title: "🧰 A tech stack for a good day’s work"
 date: 2027-01-01
 draft: false
 tags:
