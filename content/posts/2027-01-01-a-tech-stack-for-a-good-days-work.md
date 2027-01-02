@@ -3,14 +3,24 @@ layout: post
 title: "A tech stack for a good day’s work"
 date: 2027-01-01
 draft: false
-tags: [odin, ai, productivity, linux, privacy, self-hosting, collaboration]
+tags:
+  [
+    odin,
+    ai,
+    productivity,
+    markdown,
+    linux,
+    privacy,
+    self-hosting,
+    collaboration,
+  ]
 ---
 
 **TL;DR:** I’d like a set-up that gives me long stretches of time to do the work
 I enjoy, makes it easy to share what I’ve learnt and lets me choose what stays
 on my machine. I’d start with Odin on Pop!_OS, a local AI agent and Forgejo on a
-VPS. I’d use Proton Sheets to plan my work and Forgejo to track the technical
-details.
+VPS. I’d plan my week and write my proposals in Markdown, with the technical
+details in Forgejo.
 
 <!--more-->
 
@@ -26,9 +36,12 @@ Wherever possible, I’d like to keep related work under one roof. If a tool I
 already use does the job well, I’m quite happy to forgo a few features and save
 myself another subscription.
 
-[Fizzy](https://www.fizzy.do/) looks ideal for project management. Once I looked
-at what I could do with Forgejo and Proton Sheets, I couldn’t see much reason to
-maintain a separate board. Here’s what I’d choose today.
+[Fizzy](https://www.fizzy.do/) looks ideal for keeping track of projects. What
+would I put on a board of my own, though, once the technical work was in
+Forgejo? Most of what I’d want to see on a Monday morning would fit on one
+screen in the text editor I’d already have open.
+
+Here’s what I’d choose today.
 
 | Purpose                      | My choice                                                        |
 | ---------------------------- | ---------------------------------------------------------------- |
@@ -39,16 +52,16 @@ maintain a separate board. Here’s what I’d choose today.
 | Repository hosting           | Forgejo                                                          |
 | Infrastructure               | A VPS from an EU provider, hosted in the EU                      |
 | Containers                   | Podman                                                           |
-| Productivity                 | Proton Workspace                                                 |
-| Project management           | Proton Sheets                                                    |
+| Project management           | A Markdown file called `projects.md`[^1]                         |
 | Technical project management | Forgejo Issues and Projects                                      |
-| Notes and documentation      | Proton Docs and Markdown                                         |
+| Proposals and documentation  | Markdown, with Pandoc for PDFs                                   |
+| Notes and decisions          | Markdown                                                         |
 | Email                        | Proton Mail                                                      |
 | Scheduling                   | Proton Calendar                                                  |
-| File storage                 | Proton Drive                                                     |
+| File sharing                 | Proton Drive                                                     |
 | Password management          | Proton Pass                                                      |
 | Video calls                  | Proton Meet                                                      |
-| Instant messaging            | Delta Chat, if needed                                            |
+| Instant messaging            | Delta Chat, if needed[^2]                                        |
 | Social media                 | Minimal, if any                                                  |
 
 ## Odin on Linux
@@ -98,25 +111,54 @@ having to change the way I work.
 I’d use Git for version control and [Forgejo](https://forgejo.org/) on a VPS to
 host my repositories as a GitHub replacement.
 
-For the import bug, I’d open an issue in Forgejo with the two sample references
-and the expected result. I can link the fix to the issue and include it on a
+I think [Basecamp](https://basecamp.com/) is an excellent choice for project
+management and team communication. I particularly admire the way it keeps each
+discussion alongside the work it concerns.[^1]
+
+I’d borrow that idea in Forgejo. I’d open an issue for the import bug with the
+two sample references and the expected result, and use the comments to discuss
+why the leading zeroes matter. I’d link the fix to the issue and track it on a
 [Kanban board](https://forgejo.org/docs/latest/user/collaboration/project/)
 alongside the other changes planned for that release. I’d keep the file
-specification in Markdown alongside the code.
+specification in Markdown alongside the code. Once we’d agreed how to handle the
+references, I’d add a sentence to it.
+
+> Customer references are text, so `0042` and `42` are distinct references.
 
 What I need to know when planning the week is slightly different. Which
 proposals am I waiting to hear back about? What have I committed to delivering
-and when? I’d start with the project manager’s
-[to-do list template in Proton Sheets](https://proton.me/business/drive/templates/to-do-list).
-One row might cover the entire release, with a link to the board for the detail.
-That saves me updating two lists every time I fix a bug.
+and when?
+
+I’d keep a private file called `projects.md` on my computer, with a heading for
+each project. Here’s what I might leave myself on a Friday afternoon.
+
+```markdown
+## CSV importer
+
+- [x] Agree how to handle leading zeroes.
+- [ ] Send the client a test build by 22 January.
+
+The importer now keeps 0042 and 42 separate. Next time, check that an exact
+search for 42 only finds one record.
+
+[Import bug](https://forgejo.example.org/client/importer/issues/27)
+```
+
+It’s the line beginning “Next time” I’d be most pleased to find after a
+fortnight away. I can get the list of outstanding bugs from Forgejo. What I’m
+liable to forget is where I’d got to when I closed the editor.
 
 ## Communication
 
-One [Proton Workspace](https://proton.me/business) subscription would cover most
-of the remaining work. I’d draft proposals in Docs, store them in Drive and
-share them by email. I’d use Calendar to arrange calls on Meet and Pass to
-manage passwords. Proton is
+I’d draft a proposal in `proposal.md` and use
+[Pandoc](https://pandoc.org/MANUAL.html#creating-a-pdf) to make a PDF to send to
+the client. If we wanted to edit the wording together, I’d use Proton Docs. I’d
+turn to Proton Sheets if we wanted to see how changing the number of days on
+each part of the project affected the overall cost.[^3]
+
+One [Proton Workspace](https://proton.me/business) subscription would cover
+both. I’d use Mail for correspondence, Drive to share files, Calendar to arrange
+calls on Meet and Pass to manage passwords. Proton is
 [based in Switzerland](https://proton.me/about/team), outside the EU.
 
 I’d be quite happy to read through a dozen updates to an issue in one go. I’d be
@@ -136,9 +178,10 @@ I’d use Podman for containers.
 
 ## Backups and recovery
 
-If I lost the server, my local Git repository would still contain the fix for
-the import bug. The discussion and the sample file attached to the issue would
-be missing.
+If I lost the server, I could still open `projects.md`. The link to the issue
+would be dead. My local Git repository would contain the fix and the sentence
+about leading zeroes, but I’d lose the discussion and the sample file attached
+to the issue.
 
 Each day I’d follow
 [Forgejo’s backup guidance](https://forgejo.org/docs/latest/admin/setup/backup/)
@@ -148,8 +191,9 @@ before downloading the completed backup to my computer over SSH.
 
 - **Keep a copy offline.** Once a week I’d plug an external SSD into my computer
   and use [Restic](https://restic.net/) to save an encrypted snapshot of the
-  latest Forgejo backup and my essential files. I’d check that Restic had saved
-  the snapshot, then eject and unplug the SSD.
+  latest Forgejo backup and my essential files, including `projects.md` and my
+  proposals. I’d check that Restic had saved the snapshot, then eject and unplug
+  the SSD.
 - **Automate the daily backup and report failures.** I’d schedule the daily job
   with a systemd timer on my computer. After downloading the backup, the job
   would use the [Proton Drive CLI](https://proton.me/support/drive-cli) to
@@ -166,8 +210,29 @@ before downloading the completed backup to my computer over SSH.
   [restore a project from the SSD](https://restic.readthedocs.io/en/stable/050_restore.html)
   and download the same project from Proton Drive into a separate folder. I’d
   open the files and run the tests on each copy. Once a quarter I’d restore
-  Forgejo on an isolated machine and check that I could find the issue, download
-  its attachment and follow the link to the fix.
+  Forgejo on an isolated machine and use the issue number in `projects.md` to
+  find the discussion, download the attachment and follow the link to the fix.
 
-That’s the set-up I’d start with. If I can pick up a project after a fortnight
-away without first reading a fortnight’s worth of messages, it’s doing its job.
+And on that first Monday back, I’d open `projects.md`, import the two records
+and type `42` into the search box.
+
+[^1]:
+    Much as I like [Basecamp](https://basecamp.com/), I’d like to keep the
+    number of tools I use to a minimum. Having to
+    [link the plan to the discussion](#keeping-track-of-the-work) myself seems a
+    small price to pay.
+
+[^2]:
+    If a chat interface was required, I’d probably keep chats separate from my
+    Proton Mail inbox. [Delta Chat](https://delta.chat/en/help) automatically
+    sets up [Chatmail relays](https://chatmail.at/), which use email protocols
+    to deliver end-to-end encrypted messages.
+
+[^3]:
+    A programme manager at Proton describes
+    [how they track projects in a spreadsheet](https://proton.me/business/blog/project-tracking).
+    If you’d like to try it,
+    [Proton’s free to-do list templates](https://proton.me/business/drive/templates/to-do-list)
+    include a
+    [weekly list](https://drive.proton.me/urls/8VAZ797AK0#6OpiijXUae42) and a
+    [project manager’s template](https://drive.proton.me/urls/5X741ADXE4#bD0Sy3yEs3aO).
