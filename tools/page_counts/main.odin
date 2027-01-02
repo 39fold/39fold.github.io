@@ -14,7 +14,7 @@ VISITS :: "<!-- VISITS -->"
 BODY :: `<body id="top">`
 Counts :: map[string]u64
 
-// Only accept names that are safe in the repository URL.
+// Only accept names that are safe in CSS selectors, URLs and filenames.
 valid_name :: proc(name: string, allow_dots := false) -> bool {
 	if name == "" {return false}
 	for c in transmute([]byte)name {
@@ -39,6 +39,26 @@ asset_counts :: proc(tsv: string) -> (Counts, bool) {
 	return counts, true
 }
 
+published_notes :: proc(source: string) -> ([]string, bool) {
+	scanner := html.HTML_Scanner {
+		source = source,
+	}
+	defer delete(scanner.elements)
+	seen := make(map[string]bool)
+	notes: [dynamic]string
+	for {
+		token, ok := html.html_next(&scanner)
+		if !ok {break}
+		if token.closing || token.name != "article" {continue}
+		id, _ := html.html_attribute(token, "id")
+		if !strings.has_prefix(id, "note-") {continue}
+		if !valid_name(id[5:]) || seen[id] {return nil, false}
+		seen[id] = true
+		append(&notes, id)
+	}
+	return notes[:], len(notes) > 0
+}
+
 estimate :: proc(visits: u64, now: time.Time) -> string {
 	count := fmt.aprintf("%d", visits)
 	b := strings.builder_make()
@@ -55,7 +75,7 @@ estimate :: proc(visits: u64, now: time.Time) -> string {
 	return strings.to_string(b)
 }
 
-counted_html :: proc(source, repo: string, visits: u64) -> (string, bool) {
+counted_html :: proc(source, repo: string, visits: u64, notes: []string) -> (string, bool) {
 	if strings.count(source, VISITS) != 1 || strings.count(source, BODY) != 1 {
 		return "", false
 	}
@@ -64,19 +84,35 @@ counted_html :: proc(source, repo: string, visits: u64) -> (string, bool) {
 		return "", false
 	}
 
-	style := strings.concatenate(
-		{
-			`<meta name="referrer" content="no-referrer">
+	root := fmt.aprintf("https://github.com/%s/releases/download/page-counts-v1", repo)
+	b := strings.builder_make()
+	// Keep literal CSS braces out of the format string parser.
+	fmt.sbprint(
+		&b,
+		`<meta name="referrer" content="no-referrer">
 <style media="screen">
-body::after { position:fixed; top:0; left:0; width:1px; height:1px; pointer-events:none; content:""; background-image:url("https://github.com/`,
-			repo,
-			`/releases/download/page-counts-v1/site.gif") }
-</style>
-`,
-			BODY,
-		},
+body::after, article.view::after { position:fixed; top:0; left:0; width:1px; height:1px; pointer-events:none }
+body::after { content:""; background-image:url("`,
+		root,
+		"/site.gif\") }\n",
+		sep = "",
 	)
-	result, _ := strings.replace_all(source, BODY, style)
+	// One rule stays active across headings in the same article.
+	for note in notes {
+		fmt.sbprint(
+			&b,
+			"#",
+			note,
+			`:is(:target,:has(:target))::after { content:""; background-image:url("`,
+			root,
+			"/",
+			note,
+			".gif\") }\n",
+			sep = "",
+		)
+	}
+	strings.write_string(&b, "</style>\n" + BODY)
+	result, _ := strings.replace_all(source, BODY, strings.to_string(b))
 	result, _ = strings.replace_all(result, VISITS, estimate(visits, time.now()))
 	return result, true
 }
@@ -91,16 +127,21 @@ write :: proc(dir, name: string, data: []byte) -> bool {
 }
 
 // Write only to the staging directory. The workflow publishes this HTML
-// once the site counter is available.
+// after any missing images have been uploaded successfully.
 stage :: proc(dir, source, repo, tsv: string) -> bool {
 	counts, listed := asset_counts(tsv)
 	if !listed {return false}
-	page, ok := counted_html(source, repo, counts["site.gif"])
+	notes, valid := published_notes(source)
+	if !valid {return false}
+	page, ok := counted_html(source, repo, counts["site.gif"], notes)
 	if !ok {return false}
 
-	if "site.gif" not_in counts {
-		image, err := base64.decode(GIF)
-		if err != nil || !write(dir, "site.gif", image) {return false}
+	image, err := base64.decode(GIF)
+	if err != nil {return false}
+	if "site.gif" not_in counts && !write(dir, "site.gif", image) {return false}
+	for note in notes {
+		name := fmt.aprintf("%s.gif", note)
+		if name not_in counts && !write(dir, name, image) {return false}
 	}
 	return write(dir, "index.html", transmute([]byte)page)
 }

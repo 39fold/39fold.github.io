@@ -358,19 +358,20 @@ run_browser_test :: proc(t: ^testing.T) {
 		fresh:          bool,
 		expected:       []string,
 	}
+	both := []string{"note-shape-up.gif", "site.gif"}
 	cases := [?]Case {
 		{file, "", true, {"site.gif"}},
-		{file, "note-shape-up", false, nil},
+		{file, "note-shape-up", false, {"note-shape-up.gif"}},
 		{file, "note-shape-up:introduction", false, nil},
 		{file, "note-shape-up:set-an-appetite", false, nil},
-		{file, "note-thats-the-power-of-ten", false, nil},
+		{file, "note-thats-the-power-of-ten", false, {"note-thats-the-power-of-ten.gif"}},
 		{file, "about", false, nil},
 		{file, "aihub", false, nil},
 		{file, "lighten", false, nil},
 		{file, "poke", false, nil},
 		{file, "bundlr", false, nil},
-		{file, "note-shape-up", true, {"site.gif"}},
-		{file, "note-shape-up:introduction", true, {"site.gif"}},
+		{file, "note-shape-up", true, both},
+		{file, "note-shape-up:introduction", true, both},
 		{offline, "note-shape-up", true, nil},
 	}
 	for c in cases {

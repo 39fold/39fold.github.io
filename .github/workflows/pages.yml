@@ -57,7 +57,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     permissions:
-      contents: write # Upload site.gif only if missing.
+      contents: write # Upload missing counters to the existing release.
       pages: write
       id-token: write
     environment:
@@ -67,7 +67,7 @@ jobs:
       - uses: actions/download-artifact@v7
         with:
           name: site-build
-      - name: Estimate site visits
+      - name: Estimate site visits and article opens
         if: hashFiles('page-counts') != ''
         continue-on-error: true
         timeout-minutes: 5
@@ -80,11 +80,13 @@ jobs:
           releases="repos/$GITHUB_REPOSITORY/releases"
           id=$(gh api "$releases/tags/$tag" --jq '.id')
           gh api --paginate "$releases/$id/assets?per_page=100" \
-            --jq '.[] | select(.state == "uploaded" and .name == "site.gif") | [.name, .download_count] | @tsv' > "$stage/assets.tsv"
+            --jq '.[] | select(.state == "uploaded" and (.name == "site.gif" or (.name | startswith("note-")))) | [.name, .download_count] | @tsv' > "$stage/assets.tsv"
           chmod +x page-counts
           ./page-counts "$stage"
-          if [[ -f "$stage/site.gif" ]]; then
-            gh release upload "$tag" --repo "$GITHUB_REPOSITORY" "$stage/site.gif"
+          shopt -s nullglob
+          missing=("$stage"/*.gif)
+          if (( ${#missing[@]} )); then
+            gh release upload "$tag" --repo "$GITHUB_REPOSITORY" "${missing[@]}"
           fi
           mv "$stage/index.html" _site/index.html
       - uses: actions/upload-pages-artifact@v5
